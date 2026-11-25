@@ -1,5 +1,0 @@
-# Isolated better-code-review-graph interpreter (CPython 3.13/Linux).
-better-code-review-graph==3.24.0
-# BCRG's latest local inference facade replaces qwen3-embed; also called directly.
-fastretrieval==1.2.0
-websockets==17.1

@@ -1,7 +1,0 @@
-# Graph-worker HTTP and storage runtime (CPython 3.13/Linux).
-duckdb==1.5.5
-fastapi==0.141.1
-pydantic==2.13.5
-sqlite-vec==0.1.9
-starlette==1.6.0
-uvicorn[standard]==0.52.4
