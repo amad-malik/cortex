@@ -1,0 +1,15 @@
+# Cortex token detection supplements the default Gitleaks rules.
+title = "cortex-v2 secret scan"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "cortex-v2-worker-token"
+description = "A Cortex v2 worker token: ctx2_<token id: 32 lowercase hex>.<secret: 43 base64url characters>"
+regex = '''ctx2_[0-9a-f]{32}\.[A-Za-z0-9_-]{43}'''
+
+[[rules]]
+id = "cortex-v2-recovery-key"
+description = "A Cortex v2 recovery key prefix (ctxr_). The key format does not fix the length, so the rule is deliberately broad."
+regex = '''ctxr_[A-Za-z0-9_-]{16,}'''

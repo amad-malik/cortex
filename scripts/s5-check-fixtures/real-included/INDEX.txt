@@ -1,0 +1,3 @@
+# Pinned source fixtures for the included-shell check.
+4763c6411074e5a6588f89a7d4b7c2c1c98e67201d35644400b5bee8ff4fdecc  install-prereq.sh
+1165203c671c535bdef43ef5480177d5cca94a2a66b29e8eeb7ffcdf232f3ad8  install-fetch.sh

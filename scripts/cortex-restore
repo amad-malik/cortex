@@ -1,0 +1,425 @@
+#!/bin/sh
+# cortex-restore: put a verified dump set into a NEW database on an EMPTY throwaway cluster, and make it safe (piece 12; the maintainer)
+# INTERIM(ponytail): pg_dump shell script, replaced in 0.2.003 by cortex backup on pgBackRest.
+#
+#   cortex-restore --set <dir> --target <container> --confirm-new [--database cortex]
+#     [--live-target cv2-s5-db] [--server-container cv2-s5-server] [--generation-floor <nonnegative>]
+#   cortex-restore --check-switch --target <restored-container> [--database cortex]
+#     [--live-target cv2-s5-db] [--server-container cv2-s5-server] [--generation-floor <nonnegative>]
+#
+# <dir> is a set written by cortex-dump (platform.dump, globals.sql, SHA256SUMS). <container> is a podman container running an
+# EMPTY Postgres whose access rules have no `trust` line. The tool: verifies the set; reads the target's EFFECTIVE access rules;
+# refuses a target that already has a database of this name or any user table; creates the roles of globals.sql that the target
+# does not have (an existing role is never altered); creates the new database; loads the archive in ONE transaction with no
+# --clean, no --no-acl and no --no-owner; then raises the install generation above BOTH the archived and live values,
+# as cortex_install_admin, and reads it back. A disaster restore without a readable live value needs an explicit, audited floor.
+# The raise cannot be switched off: a restored database holds tokens that were revoked after the dump, and the raise is what
+# makes earlier credentials receive HTTP 401; the verifier reports token_invalid for an absent or
+# invalid generation and token_revoked when it finds a revoked credential
+# until credentials are issued again.
+#
+# This restore command requires a disposable database. A live database needs a separate recovery procedure.
+# Exit codes: 0 restored and made safe; 1 failed after a change (the database this run created is removed, by its exact name);
+# 2 refused before any change. Output never repeats a role hash, a token, a digest or a row of data.
+#
+# restore ONLY with cortex-restore; a plain pg_restore can make revoked tokens valid again
+set -eu
+umask 077
+LC_ALL=C
+export LC_ALL
+
+me=cortex-restore
+
+die() { # die <code> <message>: before any change
+  printf '%s: %s\n' "$me" "$2" >&2
+  exit "$1"
+}
+
+canonical_nonnegative() { # decimal input -> canonical decimal, at most bigint max
+  value=$1
+  case $value in '' | *[!0-9]*) return 1 ;; esac
+  while [ "${value#0}" != "$value" ]; do value=${value#0}; done
+  [ -n "$value" ] || value=0
+  [ "${#value}" -le 19 ] || return 1
+  if [ "${#value}" -eq 19 ] && [ "$value" != "$(printf '%s\n%s\n' "$value" 9223372036854775807 | LC_ALL=C sort | head -n 1)" ]; then
+    return 1
+  fi
+  printf '%s\n' "$value"
+}
+
+greater_number() { # two canonical nonnegative decimals -> the greater one
+  if [ "${#1}" -gt "${#2}" ]; then printf '%s\n' "$1"; return; fi
+  if [ "${#2}" -gt "${#1}" ]; then printf '%s\n' "$2"; return; fi
+  printf '%s\n%s\n' "$1" "$2" | LC_ALL=C sort | tail -n 1
+}
+
+set_dir="" target="" db=cortex confirm=0 check_switch=0 live_target=cv2-s5-db server_container=cv2-s5-server generation_floor="" floor_supplied=0
+while [ $# -gt 0 ]; do
+  case $1 in
+    --set) [ $# -ge 2 ] || die 2 "--set needs a value"; set_dir=$2; shift 2 ;;
+    --target) [ $# -ge 2 ] || die 2 "--target needs a value"; target=$2; shift 2 ;;
+    --database) [ $# -ge 2 ] || die 2 "--database needs a value"; db=$2; shift 2 ;;
+    --live-target) [ $# -ge 2 ] || die 2 "--live-target needs a value"; live_target=$2; shift 2 ;;
+    --server-container) [ $# -ge 2 ] || die 2 "--server-container needs a value"; server_container=$2; shift 2 ;;
+    --generation-floor) [ $# -ge 2 ] || die 2 "--generation-floor needs a value"; generation_floor=$2; floor_supplied=1; shift 2 ;;
+    --confirm-new) confirm=1; shift ;;
+    --check-switch) check_switch=1; shift ;;
+    -h | --help) awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"; exit 0 ;;
+    *) die 2 "unknown argument (see --help)" ;;
+  esac
+done
+
+# ---- 1. arguments: every refusal here happens before the first podman call ----------------------------------------
+[ "$check_switch" -eq 1 ] || [ -n "$set_dir" ] || die 2 "--set is required"
+[ -n "$target" ] || die 2 "--target is required"
+case $target in
+  '' | [!A-Za-z0-9]* | *[!A-Za-z0-9_.-]*) die 2 "the target is not a container name" ;;
+  cortex-* | spike-s0-* | harness-appdb | platform_agent_memory) die 2 "the target is a live or reserved database; cortex-restore works only on a throwaway container" ;; # s5-never: ok the refusal list itself
+esac
+for container in "$live_target" "$server_container"; do
+  case $container in
+    '' | [!A-Za-z0-9]* | *[!A-Za-z0-9_.-]*) die 2 "a live container name is invalid" ;;
+  esac
+done
+[ "$live_target" != "$target" ] || die 2 "the live and restored database containers must differ"
+[ "$floor_supplied" -eq 0 ] || generation_floor=$(canonical_nonnegative "$generation_floor") ||
+  die 2 "generation_floor_invalid: the floor must be a nonnegative bigint"
+[ "$floor_supplied" -eq 0 ] || [ "$(greater_number "$generation_floor" 9223372036854775806)" = 9223372036854775806 ] ||
+  die 2 "generation_floor_invalid: the floor leaves no room to raise the generation"
+[ "$check_switch" -eq 1 ] || [ "$confirm" -eq 1 ] || die 2 "--confirm-new is required: this tool only restores into a new database on an empty target"
+case $db in
+  '' | [!a-z_]* | *[!a-z0-9_]*) die 2 "the database name must be lower-case letters, digits and underscores" ;;
+  postgres | template0 | template1) die 2 "this database name is reserved" ;;
+esac
+[ "${#db}" -le 63 ] || die 2 "the database name is longer than 63 characters"
+
+if [ "$check_switch" -eq 1 ]; then
+  [ -z "$set_dir" ] && [ "$confirm" -eq 0 ] || die 2 "check_switch_arguments: --check-switch takes no set or --confirm-new"
+  running=$(podman ps --filter "name=^${server_container}$" --format '{{.Names}}' 2> /dev/null) ||
+    die 2 "server_state_unreadable: cannot verify the live server is stopped"
+  [ -z "$running" ] || die 2 "server_running: the live server must stay stopped through the switch"
+  podman container exists "$target" > /dev/null 2>&1 || die 2 "target_unreachable: the restored database container is absent"
+  check_query() { # check_query <container> <sql>: fresh database read, no receipt/state file
+    podman exec --user postgres "$1" psql -U postgres -d "$db" -X -A -t -q -v ON_ERROR_STOP=1 -c "$2" 2> /dev/null
+  }
+  check_inst=$(check_query "$target" "select id from identity.installations") || die 2 "target_unreadable: the restored database could not be read"
+  printf '%s\n' "$check_inst" | grep -Eq '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' ||
+    die 2 "target_installation_invalid: the restored installation is missing or malformed"
+  check_target=$(check_query "$target" "select gen from tokens.generations where scope = 'install' and scope_id = '$check_inst'") ||
+    die 2 "target_generation_unreadable: the restored generation could not be read"
+  [ -n "$check_target" ] || die 2 "target_generation_missing: the restored generation is absent"
+  check_target=$(canonical_nonnegative "$check_target") || die 2 "target_generation_invalid: the restored generation is not a plain nonnegative integer"
+  # Restores increase generations monotonically. The highest recorded result identifies the
+  # committed fence even if the target counter was changed later or an archived timestamp is ahead.
+  fence_filter="installation_id = '$check_inst' and action = 'restore.generation_fence' and (details->>'result') ~ '^[0-9]+$'"
+  fence_count=$(check_query "$target" "select count(*) from audit.records where $fence_filter and (details->>'result')::numeric = (select max((details->>'result')::numeric) from audit.records where $fence_filter)") ||
+    die 2 "archive_fence_unreadable: the target's restore fence could not be read"
+  [ "$fence_count" = 1 ] || die 2 "archive_fence_missing: the latest generation has no unique restore fence"
+  fence=$(check_query "$target" "select id::text || '|' || (details->>'archive') || '|' || (details->>'live_or_floor') || '|' || (details->>'result') || '|' || coalesce(details->>'explicit_floor', '') from audit.records where $fence_filter and (details->>'result')::numeric = (select max((details->>'result')::numeric) from audit.records where $fence_filter)") ||
+    die 2 "archive_fence_unreadable: the target's restore fence could not be read"
+  case $fence in *'|'*) ;; *) die 2 "archive_fence_missing: the target has no restore fence" ;; esac
+  fence_id=${fence%%|*}; rest=${fence#*|}; raw_archive=${rest%%|*}; rest=${rest#*|}; raw_floor=${rest%%|*}; rest=${rest#*|}; raw_result=${rest%%|*}; raw_explicit=${rest#*|}
+  printf '%s\n' "$fence_id" | grep -Eq '^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' ||
+    die 2 "archive_fence_provenance_invalid: the restore fence id is invalid"
+  check_archive=$(canonical_nonnegative "$raw_archive") || die 2 "archive_fence_arithmetic_invalid: the archived generation is invalid"
+  check_recorded_floor=$(canonical_nonnegative "$raw_floor") || die 2 "archive_fence_arithmetic_invalid: the recorded floor is invalid"
+  check_recorded=$(canonical_nonnegative "$raw_result") || die 2 "archive_fence_arithmetic_invalid: the recorded result is invalid"
+  [ "$raw_archive" = "$check_archive" ] && [ "$raw_floor" = "$check_recorded_floor" ] && [ "$raw_result" = "$check_recorded" ] ||
+    die 2 "archive_fence_arithmetic_invalid: the restore fence numbers are not canonical"
+  explicit_sql=null
+  if [ -n "$raw_explicit" ]; then
+    check_explicit=$(canonical_nonnegative "$raw_explicit") || die 2 "archive_fence_arithmetic_invalid: the explicit floor is invalid"
+    [ "$raw_explicit" = "$check_explicit" ] && [ "$(greater_number "$check_explicit" "$check_recorded_floor")" = "$check_recorded_floor" ] ||
+      die 2 "archive_fence_arithmetic_invalid: the explicit floor exceeds the recorded floor"
+    explicit_sql=$check_explicit
+  fi
+  # Validate the selected row, not just its action and two numbers. All values interpolated below
+  # were first restricted to a UUIDv7 or canonical nonnegative bigint.
+  provenance=$(check_query "$target" "select coalesce((installation_id = '$check_inst' and project_id is null and actor_kind = 'host' and actor_id is null and actor_uid is not null and action = 'restore.generation_fence' and outcome = 'allowed' and request_id is null and target = '{}'::jsonb)::text, 'false') from audit.records where id = '$fence_id'") ||
+    die 2 "archive_fence_unreadable: the restore fence provenance could not be read"
+  [ "$provenance" = true ] || die 2 "archive_fence_provenance_invalid: the restore fence is not an allowed host record"
+  link=$(check_query "$target" "select coalesce((details->>'restore_id' = id::text)::text, 'false') from audit.records where id = '$fence_id'") ||
+    die 2 "archive_fence_unreadable: the restore fence id binding could not be read"
+  [ "$link" = true ] || die 2 "archive_fence_link_invalid: the restore id is not bound to the audit row"
+  expected_details="jsonb_build_object('archive', $check_archive::numeric, 'live_or_floor', $check_recorded_floor::numeric, 'result', $check_recorded::numeric, 'explicit_floor', $explicit_sql, 'restore_id', '$fence_id')"
+  arithmetic=$(check_query "$target" "select coalesce((details = $expected_details and $check_recorded::numeric = greatest($check_archive::numeric, $check_recorded_floor::numeric) + 1)::text, 'false') from audit.records where id = '$fence_id'") ||
+    die 2 "archive_fence_unreadable: the restore fence arithmetic could not be read"
+  [ "$arithmetic" = true ] || die 2 "archive_fence_arithmetic_invalid: the recorded result does not match the archive and floor"
+  floor_count=$(check_query "$target" "select count(*) from audit.records where action = 'restore.generation_floor' and details->>'restore_id' = '$fence_id'") ||
+    die 2 "archive_fence_unreadable: the restore floor audit could not be read"
+  if [ -n "$raw_explicit" ]; then
+    [ "$floor_count" = 1 ] || die 2 "archive_fence_provenance_invalid: the required floor audit row is missing or duplicated"
+    floor_valid=$(check_query "$target" "select coalesce((installation_id = '$check_inst' and project_id is null and actor_kind = 'host' and actor_id is null and actor_uid = (select actor_uid from audit.records where id = '$fence_id') and action = 'restore.generation_floor' and outcome = 'allowed' and request_id is null and target = '{}'::jsonb and details = $expected_details)::text, 'false') from audit.records where action = 'restore.generation_floor' and details->>'restore_id' = '$fence_id'") ||
+      die 2 "archive_fence_unreadable: the restore floor audit could not be read"
+    [ "$floor_valid" = true ] || die 2 "archive_fence_provenance_invalid: the floor audit row is invalid"
+  else
+    [ "$floor_count" = 0 ] || die 2 "archive_fence_provenance_invalid: an unexpected floor audit row exists"
+  fi
+  check_live=""
+  if podman container exists "$live_target" > /dev/null 2>&1; then
+    if check_live=$(check_query "$live_target" "select coalesce((select gen from tokens.generations where scope = 'install' and scope_id = '$check_inst'), 0) from identity.installations where id = '$check_inst'"); then
+      [ -n "$check_live" ] || die 2 "live_installation_mismatch: the restored installation is not the live installation"
+    else
+      check_live=""
+    fi
+  fi
+  if [ -n "$check_live" ]; then
+    check_live=$(canonical_nonnegative "$check_live") || die 2 "live_generation_invalid: the live generation is not a plain nonnegative integer"
+  fi
+  [ -n "$check_live" ] || [ "$floor_supplied" -eq 1 ] || die 2 "live_generation_unreadable: pass an explicit generation floor for disaster recovery"
+  check_floor=$check_live
+  if [ "$floor_supplied" -eq 1 ]; then
+    check_floor=$generation_floor
+    [ -z "$check_live" ] || check_floor=$(greater_number "$check_live" "$generation_floor")
+  fi
+  check_baseline=$(greater_number "$check_floor" "$check_archive")
+  refusal=""
+  if [ "$check_target" = "$check_baseline" ]; then
+    refusal=switch_generation_equal
+  elif [ "$(greater_number "$check_target" "$check_baseline")" != "$check_target" ]; then
+    refusal=switch_generation_low
+  elif [ "$check_target" != "$check_recorded" ]; then
+    refusal=switch_generation_unfenced
+  fi
+  if [ "$floor_supplied" -eq 1 ]; then
+    uid=$(id -u) || die 2 "operator_uid_unreadable: the explicit switch floor could not be audited"
+    case $uid in '' | *[!0-9]*) die 2 "operator_uid_invalid: the explicit switch floor could not be audited" ;; esac
+    outcome=allowed
+    [ -z "$refusal" ] || outcome=denied
+    check_query "$target" "begin; set local role cortex_install_admin; insert into audit.records (id, installation_id, actor_kind, actor_uid, action, outcome, details) values (uuidv7(), '$check_inst', 'host', $uid, 'restore.switch_floor', '$outcome', jsonb_build_object('explicit_floor', $generation_floor, 'live_or_floor', $check_floor, 'archive', $check_archive, 'target', $check_target, 'reason', '$refusal')); commit;" > /dev/null ||
+      die 2 "floor_audit_failed: the explicit switch floor could not be audited"
+  fi
+  [ -z "$refusal" ] || die 2 "$refusal: the restored generation must remain above the live and archived floors"
+  printf 'switch generation live-or-floor %s archive %s target %s: PASS; keep the server stopped until the switch completes\n' "$check_floor" "$check_archive" "$check_target"
+  exit 0
+fi
+
+case $set_dir in
+  /*) ;;
+  *) die 2 "--set must be an absolute path" ;;
+esac
+set_dir=${set_dir%/}
+
+[ -d "$set_dir" ] || die 2 "the set is not a directory"
+for f in platform.dump globals.sql SHA256SUMS; do
+  if [ -L "$set_dir/$f" ] || [ ! -f "$set_dir/$f" ] || [ ! -s "$set_dir/$f" ]; then die 2 "the set lacks a usable $f"; fi
+done
+for f in platform.dump globals.sql; do
+  grep -Eq "^[0-9a-f]{64}  \*?$f\$" "$set_dir/SHA256SUMS" || die 2 "SHA256SUMS does not list $f"
+done
+(cd "$set_dir" && sha256sum -c SHA256SUMS > /dev/null 2>&1) || die 2 "the set does not verify (sha256sum -c failed); nothing was changed"
+
+# The server stays stopped through the restore and the later switch check. An absent named server is stopped;
+# podman ps must succeed so an unreadable engine is never mistaken for that state.
+running=$(podman ps --filter "name=^${server_container}$" --format '{{.Names}}' 2> /dev/null) ||
+  die 2 "server_state_unreadable: cannot verify the live server is stopped"
+[ -z "$running" ] || die 2 "server_running: stop the live server before restoring"
+
+# ---- 2. the target: read only ------------------------------------------------------------------------------------
+podman container exists "$target" > /dev/null 2>&1 || die 2 "no such container; nothing was changed"
+
+pq() { # pq <database> <sql>: values one per line, unaligned, as the postgres OS user over the socket (peer authentication; no password)
+  podman exec --user postgres "$target" psql -U postgres -d "$1" -X -A -t -q -v ON_ERROR_STOP=1 -c "$2" 2> /dev/null
+}
+
+pq_live() { # read only from the live database container, never from the restored target
+  podman exec --user postgres "$live_target" psql -U postgres -d "$1" -X -A -t -q -v ON_ERROR_STOP=1 -c "$2" 2> /dev/null
+}
+
+# the same query install.sh uses: the rules in force, not the file on disk
+hba=$(pq postgres "select count(*) from pg_hba_file_rules where auth_method = 'trust' or error is not null") ||
+  die 2 "the target's access rules cannot be read; refusing, nothing was changed"
+case $hba in
+  0) ;;
+  *) die 2 "the target's access rules have a trust line, an error, or an unreadable answer; refusing, nothing was changed" ;;
+esac
+
+# every database of the cluster, connectable or not (BK12-09): a database that refuses connections cannot be checked for user tables
+dbs_raw=$(pq postgres "select datname, datallowconn from pg_database order by 1") || die 2 "the target's databases cannot be listed; nothing was changed"
+[ -n "$dbs_raw" ] || die 2 "the target reports no databases; nothing was changed"
+if printf '%s\n' "$dbs_raw" | grep -Evq '^[A-Za-z0-9_.-]+\|[tf]$'; then die 2 "a database name of the target is not one this tool inspects; nothing was changed"; fi
+for row in $dbs_raw; do
+  if [ "${row%%|*}" = "$db" ]; then die 2 "a database of this name already exists in the target; it was not touched"; fi
+done
+for row in $dbs_raw; do
+  dn=${row%%|*}
+  if [ "${row#*|}" = f ]; then
+    # template0 is the one database that is meant to refuse connections
+    if [ "$dn" = template0 ]; then continue; fi
+    die 2 "the database $dn does not accept connections, so it cannot be checked for user tables; nothing was changed"
+  fi
+  n=$(pq "$dn" "select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where c.relkind in ('r', 'p', 'm', 'f') and n.nspname not in ('pg_catalog', 'information_schema') and n.nspname !~ '^pg_toast'") ||
+    die 2 "the target cannot be inspected; nothing was changed"
+  case $n in
+    0) ;;
+    *) die 2 "the target already holds user tables; cortex-restore needs an empty cluster; nothing was changed" ;;
+  esac
+done
+
+# ---- 3. the roles: only the missing ones (the file is built and checked before anything is written) ---------------
+work=$(mktemp -d "${TMPDIR:-/tmp}/cortex-restore.XXXXXX") || die 2 "no working directory"
+keep=0 created=0 cpid=""
+cleanup() {
+  case $work in
+    */cortex-restore.??????)
+      # the filtered role file holds password hashes: it never survives this script, kept details or not
+      rm -f -- "$work/globals.filtered.sql"
+      if [ "$keep" -eq 0 ]; then rm -rf -- "$work"; fi ;;
+  esac
+}
+trap cleanup EXIT
+
+fail() { # fail <reason>: stop what is running (by its exact pid), remove the database THIS run created (by its exact name), exit 1
+  _why=$1
+  trap - INT TERM
+  if [ -n "$cpid" ]; then kill "$cpid" 2> /dev/null || true; cpid=""; fi
+  if [ "$created" -eq 1 ]; then
+    if podman exec --user postgres "$target" psql -U postgres -d postgres -X -q -v ON_ERROR_STOP=1 -c "DROP DATABASE \"$db\" WITH (FORCE)" > /dev/null 2>&1; then
+      created=0
+      printf '%s: %s; the database %s that this run created was removed\n' "$me" "$_why" "$db" >&2
+    else
+      printf '%s: %s; the database %s that this run created could NOT be removed: remove it by hand\n' "$me" "$_why" "$db" >&2
+    fi
+  else
+    printf '%s: %s\n' "$me" "$_why" >&2
+  fi
+  keep=1
+  printf '%s: details (they may hold data; readable only by you): %s\n' "$me" "$work" >&2
+  exit 1
+}
+trap 'fail "interrupted"' INT TERM
+
+run_bg() { # run_bg <stdin file> <stderr file> <command...>: a background job that is waited for, so a signal to this script is handled AT ONCE; sets bg_rc
+  _in=$1
+  _err=$2
+  shift 2
+  "$@" < "$_in" > /dev/null 2> "$_err" &
+  cpid=$!
+  bg_rc=0
+  wait "$cpid" || bg_rc=$?
+  cpid=""
+}
+
+pq postgres "select rolname from pg_roles order by 1" > "$work/roles.have" || die 2 "the target's roles cannot be listed; nothing was changed"
+# A whitelist of WHOLE statements (BK12-01): a line is accepted only if all of it is one supported statement, so a stacked statement or a
+# psql command (a backslash) on an accepted line is a refusal, exit 2, before anything is written. Supported: blank lines, comments without a
+# backslash, SET name = simple value;, the one set_config line pg_dumpall may write, \restrict and \unrestrict with a key, CREATE ROLE name;,
+# ALTER ROLE name WITH <attributes> [PASSWORD '<SCRAM or md5 verifier>'];, GRANT role TO role [WITH ...] [GRANTED BY role];.
+# Statements about a role the target already has are left out (it is left exactly as it is); a GRANT is left out when its MEMBER exists.
+# Pass 1 only checks; pass 2 writes the file. Role-level settings (ALTER ROLE ... SET) are not supported and stop the restore.
+cat > "$work/filter.awk" <<'AWK'
+BEGIN {
+  while ((getline r < have) > 0) { exists[r] = 1 }
+  close(have)
+  name = "[a-z_][a-z0-9_]*"
+  attr = "(NO)?(SUPERUSER|INHERIT|CREATEROLE|CREATEDB|LOGIN|REPLICATION|BYPASSRLS)"
+  h32 = ""
+  for (i = 0; i < 32; i++) h32 = h32 "[0-9a-f]"
+  verifier = "(SCRAM-SHA-256\\$[0-9]+:[A-Za-z0-9+/=]+\\$[A-Za-z0-9+/=]+:[A-Za-z0-9+/=]+|md5" h32 ")"
+  re_alter = "^ALTER ROLE " name " WITH( " attr ")*( CONNECTION LIMIT -?[0-9]+)?( PASSWORD " q verifier q "| PASSWORD NULL)?( VALID UNTIL " q "[0-9TZ:+. -]+" q ")?;$"
+  opt = "(ADMIN|INHERIT|SET) (OPTION|TRUE|FALSE)"
+  re_grant = "^GRANT " name " TO " name "( WITH " opt "(, " opt ")*)?( GRANTED BY " name ")?;$"
+  re_set = "^SET [a-z_.]+ = ([A-Za-z0-9_.-]+|" q "[A-Za-z0-9_ .-]*" q ");$"
+  setcfg = "SELECT pg_catalog.set_config(" q "search_path" q ", " q q ", false);"
+}
+/^$/ { if (emit) print; next }
+/^--[^\\]*$/ { if (emit) print; next }
+/^\\(un)?restrict [A-Za-z0-9]+$/ { if (emit) print; next }
+$0 == setcfg { if (emit) print; next }
+$0 ~ re_set { if (emit) print; next }
+/^CREATE ROLE [a-z_][a-z0-9_]*;$/ { n = $3; sub(/;$/, "", n); if (emit && !(n in exists)) print; next }
+$0 ~ re_alter { if (emit && !($3 in exists)) print; next }
+$0 ~ re_grant { m = $4; sub(/;$/, "", m); if (emit && !(m in exists)) print; next }
+{ bad = 1; exit 3 }
+END { if (bad) exit 3 }
+AWK
+awk -v have="$work/roles.have" -v q="'" -v emit=0 -f "$work/filter.awk" "$set_dir/globals.sql" > /dev/null ||
+  die 2 "globals.sql holds a statement this tool will not run; nothing was changed"
+awk -v have="$work/roles.have" -v q="'" -v emit=1 -f "$work/filter.awk" "$set_dir/globals.sql" > "$work/globals.filtered.sql" ||
+  die 2 "globals.sql holds a statement this tool will not run; nothing was changed"
+
+# ---- 4. from here on, changes ------------------------------------------------------------------------------------
+run_bg "$work/globals.filtered.sql" "$work/roles.err" podman exec -i --user postgres "$target" psql -U postgres -d postgres -X -q -v ON_ERROR_STOP=1
+# the filtered file holds the role password hashes: gone as soon as it has been used, on every path
+rm -f -- "$work/globals.filtered.sql"
+[ "$bg_rc" -eq 0 ] || fail "creating the missing roles failed"
+
+run_bg /dev/null "$work/create.err" podman exec --user postgres "$target" psql -U postgres -d postgres -X -q -v ON_ERROR_STOP=1 \
+  -c "create database \"$db\" template template0 encoding 'UTF8' owner cortex_owner"
+[ "$bg_rc" -eq 0 ] || fail "creating the database failed"
+created=1
+
+run_bg "$set_dir/platform.dump" "$work/restore.err" podman exec -i --user postgres "$target" pg_restore -U postgres -d "$db" --no-password --single-transaction --exit-on-error
+[ "$bg_rc" -eq 0 ] || fail "loading the archive failed (it ran in one transaction, so nothing of it is left)"
+
+# ---- 5. the install generation: above both live and archived values, as cortex_install_admin -------------------------
+inst=$(pq "$db" "select id from identity.installations") || fail "the installation could not be read"
+ntok=$(pq "$db" "select count(*) from tokens.tokens") || fail "the tokens could not be counted"
+case $ntok in
+  '' | *[!0-9]*) fail "the token count is not a number" ;;
+esac
+if [ -z "$inst" ]; then
+  if [ "$ntok" -ne 0 ]; then fail "the set has tokens but no installation, so the install generation could not be raised"; fi
+  printf '%s: restored %s into database %s on %s\n' "$me" "${set_dir##*/}" "$db" "$target"
+  printf 'install generation: none; there is no installation and no token in this set, so there is nothing to protect\n'
+  exit 0
+fi
+printf '%s\n' "$inst" | grep -Eq '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' || fail "the installation id is not a uuid"
+
+old=$(pq "$db" "select gen from tokens.generations where scope = 'install' and scope_id = '$inst'") || fail "archive_generation_unreadable: the archived install generation could not be read"
+archive=$(canonical_nonnegative "${old:-0}") || fail "archive_generation_invalid: the archived install generation is not usable"
+
+# Repeat the stopped-server check after the potentially long load. This is the number the target fences now;
+# --check-switch (the guide's first switch command) must read it again while the server stays stopped.
+running=$(podman ps --filter "name=^${server_container}$" --format '{{.Names}}' 2> /dev/null) ||
+  fail "server_state_unreadable: cannot verify the live server is stopped"
+[ -z "$running" ] || fail "server_running: stop the live server before raising the generation"
+live=""
+if podman container exists "$live_target" > /dev/null 2>&1; then
+  if live=$(pq_live "$db" "select coalesce((select gen from tokens.generations where scope = 'install' and scope_id = '$inst'), 0) from identity.installations where id = '$inst'"); then
+    [ -n "$live" ] || fail "live_installation_mismatch: the archived installation is not the live installation"
+  else
+    live=""
+  fi
+fi
+if [ -n "$live" ]; then
+  live=$(canonical_nonnegative "$live") || fail "live_generation_invalid: the live install generation is not usable"
+fi
+[ -n "$live" ] || [ "$floor_supplied" -eq 1 ] || fail "live_generation_unreadable: pass an explicit generation floor for disaster recovery"
+if [ "$floor_supplied" -eq 1 ]; then
+  baseline=$generation_floor
+  [ -z "$live" ] || baseline=$(greater_number "$live" "$generation_floor")
+else
+  baseline=$live
+fi
+highest=$(greater_number "$baseline" "$archive")
+[ "$(greater_number "$highest" 9223372036854775806)" = 9223372036854775806 ] ||
+  fail "generation_exhausted: the install generation cannot be raised above bigint maximum"
+want=$((highest + 1))
+
+if [ -z "$old" ]; then
+  set_generation="insert into tokens.generations (scope, scope_id, gen) values ('install', '$inst', $want);"
+else
+  set_generation="update tokens.generations set gen = $want where scope = 'install' and scope_id = '$inst';"
+fi
+uid=$(id -u) || fail "operator_uid_unreadable: the restore fence could not be audited"
+case $uid in '' | *[!0-9]*) fail "operator_uid_invalid: the restore fence could not be audited" ;; esac
+fence_id=$(pq "$db" "select uuidv7()") || fail "fence_id_unreadable: the restore fence could not be audited"
+printf '%s\n' "$fence_id" | grep -Eq '^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' ||
+  fail "fence_id_invalid: the restore fence could not be audited"
+explicit_detail=null
+[ "$floor_supplied" -eq 0 ] || explicit_detail=$generation_floor
+fence_details="jsonb_build_object('archive', $archive, 'live_or_floor', $baseline, 'result', $want, 'explicit_floor', $explicit_detail, 'restore_id', '$fence_id')"
+audit_fence="insert into audit.records (id, installation_id, actor_kind, actor_uid, action, outcome, details) values ('$fence_id', '$inst', 'host', $uid, 'restore.generation_fence', 'allowed', $fence_details);"
+audit_floor=""
+if [ "$floor_supplied" -eq 1 ]; then
+  audit_floor="insert into audit.records (id, installation_id, actor_kind, actor_uid, action, outcome, details) values (uuidv7(), '$inst', 'host', $uid, 'restore.generation_floor', 'allowed', $fence_details);"
+fi
+raise="begin; set local role cortex_install_admin; $set_generation $audit_fence $audit_floor commit;"
+pq "$db" "$raise" > /dev/null || fail "the install generation could not be raised"
+new=$(pq "$db" "select gen from tokens.generations where scope = 'install' and scope_id = '$inst'") || fail "the install generation could not be read back"
+[ "$new" = "$want" ] || fail "the install generation could not be raised (read back a different number than expected)"
+
+printf '%s: restored %s into database %s on %s\n' "$me" "${set_dir##*/}" "$db" "$target"
+printf 'install generation floor %s archive %s result %s: earlier credentials receive HTTP 401 (token_invalid or token_revoked by verification outcome); re-issue credentials after restore\n' "$baseline" "$archive" "$new"
+exit 0

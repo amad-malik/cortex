@@ -1,0 +1,26 @@
+[
+  {
+    "gate": "prerequisite-IP64",
+    "reason": "joined prerequisite suite is not implemented (IP-64)",
+    "accepted_by": "reviewer-e 0c5a1537: 0.2.3 CI-only; joined installer must pass S-4 on both Rocky minors",
+    "close_release": "0.2.3 pre-sign S-4 on both Rocky minors; retire exception when joined IP-64 passes in CI"
+  },
+  {
+    "gate": "witness-live",
+    "reason": "needs a running stack (Wave 2, G-S5-2): install.sh on a throwaway stack, then witness_container on the server and the database. No live result recorded.",
+    "accepted_by": "reviewer-e 0c5a1537: 0.2.3 CI-only; independent live stack witness required",
+    "close_release": "0.2.3 before signing: same-candidate throwaway install and server/database witness"
+  },
+  {
+    "gate": "roles-proof",
+    "reason": "needs a database: run by hand, CV2_DB=1 sh scripts/roles-proof.sh. last live run matches the current scripts (roles-proof: 98 passed, 0 failed)",
+    "accepted_by": "reviewer-e 0c5a1537: 0.2.3 current-byte live roles proof required",
+    "close_release": "0.2.3 release Gate 3: positive current-byte live transcript via CI_PROOF_DIR"
+  },
+  {
+    "gate": "install-mac-test",
+    "reason": "1 mandatory cell(s) not run (IT-M29): the suite proved less than all of it; the release run must run them (IT-M29 with INSTALL_MAC_REQUIRE_SET=1 and the signed set)",
+    "accepted_by": "reviewer-e 0c5a1537: 0.2.3 macOS pre-sign IT-M29 only",
+    "close_release": "0.2.3 macOS post-sign: IT-M29 must pass on exact signed set, key and version before publication"
+  }
+]

@@ -1,0 +1,33 @@
+keyring block: v4 primary, fingerprint FC226859C0860BF0DDB95B085B106C736FEDFC85, 1187 decoded bytes
+keyring.gpg sha256 1f09530c1d1fdcbe03279b565e9b7ff1ec4d6fccd663ac2710d0b2f0119dbb7e
+=== pub-10.3: https://dl.rockylinux.org/pub/rocky/10.3/BaseOS/x86_64/os/
+GET https://dl.rockylinux.org/pub/rocky/10.3/BaseOS/x86_64/os/repodata/repomd.xml -> HTTP 200 (curl exit 0)
+GET https://dl.rockylinux.org/pub/rocky/10.3/BaseOS/x86_64/os/repodata/repomd.xml.asc -> HTTP 200 (curl exit 0)
+gpgv exit 0; [GNUPG:] VALIDSIG FC226859C0860BF0DDB95B085B106C736FEDFC85 2026-11-20 1795160156 0 4 0 1 8 00 FC226859C0860BF0DDB95B085B106C736FEDFC85
+repomd.xml sha256 81d09c437088814177da5383c9a98e7ebb5f0b599a50fcc5248d5bdcb7dc34e3 (4441 bytes), signature verified by FC226859C0860BF0DDB95B085B106C736FEDFC85
+GET https://dl.rockylinux.org/pub/rocky/10.3/BaseOS/x86_64/os/repodata/4d7075f1f620315b2be3aaf842b4a38187c10369cfe587beb6bd4970401372c9-primary.xml.gz -> HTTP 200 (curl exit 0)
+primary.xml.gz sha256 4d7075f1f620315b2be3aaf842b4a38187c10369cfe587beb6bd4970401372c9, repomd.xml says 4d7075f1f620315b2be3aaf842b4a38187c10369cfe587beb6bd4970401372c9: EQUAL
+rocky-gpg-keys entries of pub-10.3: ['rocky-gpg-keys-10.3-1.0.el10.noarch']
+GET https://dl.rockylinux.org/pub/rocky/10.3/BaseOS/x86_64/os/Packages/r/rocky-gpg-keys-10.3-1.0.el10.noarch.rpm -> HTTP 200 (curl exit 0)
+rocky-gpg-keys-10.3-1.0.el10.noarch.rpm sha256 ac04583b2e8ef61168aca47068f6bf2f3f259c1212f64cce732466e2335ebfc9, primary.xml says ac04583b2e8ef61168aca47068f6bf2f3f259c1212f64cce732466e2335ebfc9: EQUAL
+unpacked rocky-gpg-keys-10.3-1.0.el10.noarch.rpm (exit 0), NEVER installed
+  etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10: sha256 7f517e9ca329b042228e9a35e74e1b260513ed9c786d5ebcc459e623855f2831, 18586 bytes, 2 block(s), primary packets [['v4 length 525'], ['v6 length 2659']]
+  etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10-Testing: sha256 3df6ae83a66b5949e8a33c3b969a8e82a6d3167ff368528a0a771db8bb531129, 1700 bytes, 1 block(s), primary packets [['v4 length 525']]
+=== vault-10.2: https://dl.rockylinux.org/vault/rocky/10.2/BaseOS/x86_64/os/
+GET https://dl.rockylinux.org/vault/rocky/10.2/BaseOS/x86_64/os/repodata/repomd.xml -> HTTP 200 (curl exit 0)
+GET https://dl.rockylinux.org/vault/rocky/10.2/BaseOS/x86_64/os/repodata/repomd.xml.asc -> HTTP 200 (curl exit 0)
+gpgv exit 0; [GNUPG:] VALIDSIG FC226859C0860BF0DDB95B085B106C736FEDFC85 2026-11-10 1794297379 0 4 0 1 8 00 FC226859C0860BF0DDB95B085B106C736FEDFC85
+repomd.xml sha256 7274d2ac1ca54e18a78ae7d8b53c32d333b2003410bd1685eabb2cc9e02ec440 (4452 bytes), signature verified by FC226859C0860BF0DDB95B085B106C736FEDFC85
+GET https://dl.rockylinux.org/vault/rocky/10.2/BaseOS/x86_64/os/repodata/289dc9ca5dad8347c010b1fa65b78b94d3014156cc4457883e140bd190fddd0e-primary.xml.gz -> HTTP 200 (curl exit 0)
+primary.xml.gz sha256 289dc9ca5dad8347c010b1fa65b78b94d3014156cc4457883e140bd190fddd0e, repomd.xml says 289dc9ca5dad8347c010b1fa65b78b94d3014156cc4457883e140bd190fddd0e: EQUAL
+rocky-gpg-keys entries of vault-10.2: ['rocky-gpg-keys-10.2-1.1.el10.noarch', 'rocky-gpg-keys-10.2-1.2.el10.noarch']
+GET https://dl.rockylinux.org/vault/rocky/10.2/BaseOS/x86_64/os/Packages/r/rocky-gpg-keys-10.2-1.1.el10.noarch.rpm -> HTTP 200 (curl exit 0)
+rocky-gpg-keys-10.2-1.1.el10.noarch.rpm sha256 a9a6a3709fd98766b90e04d9b3f99b52d75ad0f79c457da37c072292ab36b92c, primary.xml says a9a6a3709fd98766b90e04d9b3f99b52d75ad0f79c457da37c072292ab36b92c: EQUAL
+unpacked rocky-gpg-keys-10.2-1.1.el10.noarch.rpm (exit 0), NEVER installed
+  etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10: sha256 be8c4f070b696e64d8ce40e59a95a57e8b5c776f0015c2fd64e14b896622bdb4, 1688 bytes, 1 block(s), primary packets [['v4 length 525']]
+  etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10-Testing: sha256 3df6ae83a66b5949e8a33c3b969a8e82a6d3167ff368528a0a771db8bb531129, 1700 bytes, 1 block(s), primary packets [['v4 length 525']]
+GET https://dl.rockylinux.org/vault/rocky/10.2/BaseOS/x86_64/os/Packages/r/rocky-gpg-keys-10.2-1.2.el10.noarch.rpm -> HTTP 200 (curl exit 0)
+rocky-gpg-keys-10.2-1.2.el10.noarch.rpm sha256 772f3b15eb2499c29a2eac8629833794a0e924ddb36f976257ce7d03305d256a, primary.xml says 772f3b15eb2499c29a2eac8629833794a0e924ddb36f976257ce7d03305d256a: EQUAL
+unpacked rocky-gpg-keys-10.2-1.2.el10.noarch.rpm (exit 0), NEVER installed
+  etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10: sha256 7f517e9ca329b042228e9a35e74e1b260513ed9c786d5ebcc459e623855f2831, 18586 bytes, 2 block(s), primary packets [['v4 length 525'], ['v6 length 2659']]
+  etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10-Testing: sha256 3df6ae83a66b5949e8a33c3b969a8e82a6d3167ff368528a0a771db8bb531129, 1700 bytes, 1 block(s), primary packets [['v4 length 525']]

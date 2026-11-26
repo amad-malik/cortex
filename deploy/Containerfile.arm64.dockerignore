@@ -1,0 +1,12 @@
+# What the server image build must not see: history, the checkout-specific Cargo settings, build output,
+# and anything that could carry config or a secret.
+.git
+.cargo
+target
+**/target
+deploy
+!deploy/server-features
+scripts
+*.token
+*.env
+.env*

@@ -1,0 +1,1 @@
+DROP INDEX audit.installation_failed_auth_bucket_minute;
