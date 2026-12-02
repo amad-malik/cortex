@@ -1,0 +1,11 @@
+# stack.env corpus: what the ENGINE says about each file (cortex-upgrade parse_stack_env, read through the engine's own read: at most 8193 bytes, UTF-8).
+# Cases exercise the shared deployment environment format.
+# produced by a throwaway test (tests/corpus_probe.rs, not committed) on that archive, 2026-11-07T18:35:21Z; scripts/mk-stack-env-corpus.py writes the files
+# IT-93b holds that install.sh differs from the engine on these three files, and how (nbsp-only-line and nel-only-line: the engine calls them blank, install.sh does not; invalid-utf8-comment: the engine refuses the file, install.sh skips a comment unread).
+# Each row records the expected parser verdict.
+invalid-utf8-comment.env REFUSE  # read: stream did not contain valid UTF-8
+nbsp-only-line.env ACCEPT
+nel-only-line.env ACCEPT
+core-1e19-valid-in-engine.env ACCEPT
+core-u64-max-valid-in-engine.env ACCEPT
+nul-in-comment-valid-in-engine.env ACCEPT

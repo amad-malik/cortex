@@ -1,0 +1,8 @@
+# RUSTSEC-2026-0459 affects libsqlite3-sys 0.37.0. The optional SQLite
+# dependency appears in Cargo.lock, but the enabled workspace SQLx features
+# leave it out of the build graph. scripts/audit-gate.sh checks that graph and
+# the SQLx feature set before invoking cargo audit. The exception expires when
+# it appears in the graph or the SQLx dependency changes.
+
+[advisories]
+ignore = ["RUSTSEC-2026-0459"]

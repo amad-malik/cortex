@@ -1,0 +1,5027 @@
+[
+ {
+  "id": "IMM-001",
+  "file": "install-mac.sh",
+  "what": "the GNU tool check is not run by --check",
+  "old": "  gnu_seams_arm\n  EH_ON=1; exit 0",
+  "new": "  EH_ON=1; exit 0",
+  "fails": [
+   "IT-M10"
+  ]
+ },
+ {
+  "id": "IMM-002",
+  "file": "install-mac.sh",
+  "what": "a tool that does not say GNU is accepted (a BSD tool behind a GNU-flag seam)",
+  "old": "case $gs_v in *GNU*) ;; *) stop",
+  "new": "case $gs_v in *) ;; *) stop",
+  "fails": [
+   "IT-M10"
+  ]
+ },
+ {
+  "id": "IMM-003",
+  "file": "install-mac.sh",
+  "what": "a missing GNU tool is not refused",
+  "old": "gnu_find_tool \"$gs_t\" || stop \"$EX_PREREQ\" gnu_tool_missing \"$gs_t\" \"the GNU tool $gs_t is not in $MAC_GNU_DIRS\"",
+  "new": "gnu_find_tool \"$gs_t\" || continue",
+  "fails": [
+   "IT-M10"
+  ]
+ },
+ {
+  "id": "IMM-004",
+  "file": "install-mac.sh",
+  "what": "the environment can name the GNU directories",
+  "old": "MAC_GNU_DIRS='/opt/homebrew/bin /usr/local/bin'",
+  "new": "MAC_GNU_DIRS=${MAC_GNU_DIRS:-'/opt/homebrew/bin /usr/local/bin'}",
+  "fails": [
+   "IT-M10"
+  ]
+ },
+ {
+  "id": "IMM-005",
+  "file": "install-mac.sh",
+  "what": "a tool is looked up on PATH too (never PATH)",
+  "old": "  for gt_d in $MAC_GNU_DIRS; do",
+  "new": "  for gt_d in $MAC_GNU_DIRS $(printf '%s' \"$PATH\" | tr ':' ' '); do",
+  "fails": [
+   "IT-M10"
+  ]
+ },
+ {
+  "id": "IMM-006",
+  "file": "install-mac.sh",
+  "what": "the tar seam takes TAR_OPTIONS from the environment",
+  "old": "rel_tool_tar() { [ -z \"${TAR_OPTIONS+x}\" ] || return 1; \"$mg_tar\" \"$@\"; }",
+  "new": "rel_tool_tar() { \"$mg_tar\" \"$@\"; }",
+  "fails": [
+   "IT-M10f"
+  ]
+ },
+ {
+  "id": "IMM-007",
+  "file": "install-mac.sh",
+  "what": "the find seam runs the stat tool",
+  "old": "rel_tool_find() { \"$mg_find\" \"$@\"; }",
+  "new": "rel_tool_find() { \"$mg_stat\" \"$@\"; }",
+  "fails": [
+   "IT-M10f"
+  ]
+ },
+ {
+  "id": "IMM-008",
+  "file": "install-mac.sh",
+  "what": "the sha256sum seam is found on PATH",
+  "old": "rel_tool_sha256sum() { \"$mg_sha\" \"$@\"; }",
+  "new": "rel_tool_sha256sum() { sha256sum \"$@\"; }",
+  "fails": [
+   "IT-M10f"
+  ]
+ },
+ {
+  "id": "IMM-009",
+  "file": "install-mac.sh",
+  "what": "the seams are not armed before the finished check and the fetch",
+  "old": "if command -v rel_fetch >/dev/null 2>&1; then seams_arm_once; fi",
+  "new": ":",
+  "fails": [
+   "IT-M10"
+  ]
+ },
+ {
+  "id": "IMM-010",
+  "file": "install-mac.sh",
+  "what": "the mv seam runs the ln tool",
+  "old": "rel_tool_mv() { \"$mg_mv\" \"$@\"; }",
+  "new": "rel_tool_mv() { \"$mg_ln\" \"$@\"; }",
+  "fails": [
+   "IT-M10f"
+  ]
+ },
+ {
+  "id": "IMM-011",
+  "file": "install-mac.sh",
+  "what": "the stat seam runs the mv tool",
+  "old": "rel_tool_stat() { \"$mg_stat\" \"$@\"; }",
+  "new": "rel_tool_stat() { \"$mg_mv\" \"$@\"; }",
+  "fails": [
+   "IT-M10f"
+  ]
+ },
+ {
+  "id": "IMM-020",
+  "file": "install-prereq.sh",
+  "what": "Docker Desktop not running is not refused",
+  "old": "|| stop \"$EX_PREREQ\" docker_down \"\" \"Docker Desktop is not running\"",
+  "new": "|| pl_info=\"\"",
+  "fails": [
+   "IT-M01"
+  ]
+ },
+ {
+  "id": "IMM-021",
+  "file": "install-prereq.sh",
+  "what": "docker compose version 1 is accepted",
+  "old": "if [ \"$pl_maj\" -lt \"$MAC_COMPOSE_FLOOR_MAJOR\" ]; then pl_below=1",
+  "new": "if [ \"$pl_maj\" -gt \"$MAC_COMPOSE_FLOOR_MAJOR\" ]; then pl_below=1",
+  "fails": [
+   "IT-M01",
+   "IT-M01c"
+  ]
+ },
+ {
+  "id": "IMM-022",
+  "file": "install-prereq.sh",
+  "what": "the memory floor is not enforced",
+  "old": "[ \"$pl_mib\" -ge \"$MAC_MEM_FLOOR_MIB\" ] ||",
+  "new": "[ \"$pl_mib\" -ge 0 ] ||",
+  "fails": [
+   "IT-M01"
+  ]
+ },
+ {
+  "id": "IMM-023",
+  "file": "install-prereq.sh",
+  "what": "a home outside the shared folders is accepted",
+  "old": "case $home_dir in /Users/*|/Volumes/*|/private/*|/tmp/*|/var/folders/*) ;; *) stop",
+  "new": "case $home_dir in *) ;; *) stop",
+  "fails": [
+   "IT-M03"
+  ]
+ },
+ {
+  "id": "IMM-024",
+  "file": "install-prereq.sh",
+  "what": "the home refusal has the prerequisite exit code",
+  "old": "stop \"$EX_MACHINE\" home_not_shared",
+  "new": "stop \"$EX_PREREQ\" home_not_shared",
+  "fails": [
+   "IT-M03"
+  ]
+ },
+ {
+  "id": "IMM-025",
+  "file": "install-prereq.sh",
+  "what": "no docker command is not refused as a missing install",
+  "old": "[ -n \"$DOCKER_BIN\" ] || stop \"$EX_PREREQ\" docker_missing \"\" \"Docker Desktop is not installed\"",
+  "new": ":",
+  "fails": [
+   "IT-M01"
+  ]
+ },
+ {
+  "id": "IMM-026",
+  "file": "install-prereq.sh",
+  "what": "a compose that cannot be run is not refused",
+  "old": "|| stop \"$EX_PREREQ\" compose_missing \"\" \"docker compose is not available\"",
+  "new": "|| pl_cv=\"Docker Compose version v2.29.1\"",
+  "fails": [
+   "IT-M01"
+  ]
+ },
+ {
+  "id": "IMM-027",
+  "file": "install-prereq.sh",
+  "what": "an unreadable memory line is not refused",
+  "old": "case $pl_mib in \"\"|-*|*[!0123456789]*) stop",
+  "new": "case $pl_mib in \"\"|-*|*[!0123456789]*) pl_mib=99999; : stop",
+  "fails": [
+   "IT-M01"
+  ]
+ },
+ {
+  "id": "IMM-030",
+  "file": "install-mac.sh",
+  "what": "compose is called with the override first",
+  "old": "-f \"$rel_dir/compose.yml\" -f \"$rel_dir/docker/compose.docker.yml\" \"$@\"",
+  "new": "-f \"$rel_dir/docker/compose.docker.yml\" -f \"$rel_dir/compose.yml\" \"$@\"",
+  "fails": [
+   "IT-M05"
+  ]
+ },
+ {
+  "id": "IMM-031",
+  "file": "install-mac.sh",
+  "what": "compose is called without the Docker override",
+  "old": "-f \"$rel_dir/compose.yml\" -f \"$rel_dir/docker/compose.docker.yml\" \"$@\"",
+  "new": "-f \"$rel_dir/compose.yml\" \"$@\"",
+  "fails": [
+   "IT-M05"
+  ]
+ },
+ {
+  "id": "IMM-032",
+  "file": "install-mac.sh",
+  "what": "the rendering gate never runs the lint (the flag is dropped even where python3 is usable)",
+  "old": "\"$rel_dir/docker/compose.docker.yml\" $render_lint >/dev/null",
+  "new": "\"$rel_dir/docker/compose.docker.yml\" >/dev/null",
+  "fails": [
+   "IT-M05"
+  ]
+ },
+ {
+  "id": "IMM-033",
+  "file": "install-mac.sh",
+  "what": "a failing rendering gate does not stop the install",
+  "old": "$render_lint >/dev/null || stop \"$EX_START\" render_failed \"\" \"the Docker Desktop configuration failed its own check (see the output above); nothing was started\"",
+  "new": "$render_lint >/dev/null || :",
+  "fails": [
+   "IT-M05"
+  ]
+ },
+ {
+  "id": "IMM-034",
+  "file": "install-mac.sh",
+  "what": "the rendering gate runs twice",
+  "old": "compose_run up -d db || stop",
+  "new": "\"$here/../scripts/docker-compose-render\" --base \"$rel_dir/compose.yml\" --override \"$rel_dir/docker/compose.docker.yml\" --lint >/dev/null; compose_run up -d db || stop",
+  "fails": [
+   "IT-M05"
+  ]
+ },
+ {
+  "id": "IMM-035",
+  "file": "install-mac.sh",
+  "what": "the image is built on a Mac",
+  "old": "up_ok=1\n",
+  "new": "up_ok=1; compose_run build server || :\n",
+  "fails": [
+   "IT-M06"
+  ]
+ },
+ {
+  "id": "IMM-036",
+  "file": "install-mac.sh",
+  "what": "the stack.env images are not exported to compose",
+  "old": "export CORTEX_VERSION CORTEX_SERVER_IMAGE CORTEX_DB_IMAGE",
+  "new": "export CORTEX_VERSION CORTEX_DB_IMAGE",
+  "fails": [
+   "IT-M06"
+  ]
+ },
+ {
+  "id": "IMM-037",
+  "file": "install-mac.sh",
+  "what": "CORTEX_SECRETS_DIR is not exported to compose",
+  "old": "CORTEX_SECRETS_DIR=$secrets_dir; export CORTEX_SECRETS_DIR",
+  "new": "CORTEX_SECRETS_DIR=$secrets_dir",
+  "fails": [
+   "IT-M06"
+  ]
+ },
+ {
+  "id": "IMM-040",
+  "file": "install-mac.sh",
+  "what": "the secrets directory is made 0755",
+  "old": "{ mkdir \"$secrets_dir\" && chmod 0700 \"$secrets_dir\"; }",
+  "new": "{ mkdir \"$secrets_dir\" && chmod 0755 \"$secrets_dir\"; }",
+  "fails": [
+   "IT-M04"
+  ]
+ },
+ {
+  "id": "IMM-041",
+  "file": "install-mac.sh",
+  "what": "a second run replaces a secret",
+  "old": "  if [ -e \"$ms_f\" ] || [ -L \"$ms_f\" ]; then",
+  "new": "  if false; then",
+  "fails": [
+   "IT-M04"
+  ]
+ },
+ {
+  "id": "IMM-042",
+  "file": "install-mac.sh",
+  "what": "a secret is 32 hex characters",
+  "old": "head -c 32 /dev/urandom",
+  "new": "head -c 16 /dev/urandom",
+  "fails": [
+   "IT-M04"
+  ]
+ },
+ {
+  "id": "IMM-043",
+  "file": "install-mac.sh",
+  "what": "the secret files have another mode than ruled",
+  "old": "SECRET_FILE_MODE=444",
+  "new": "SECRET_FILE_MODE=644",
+  "fails": [
+   "IT-M04"
+  ]
+ },
+ {
+  "id": "IMM-044",
+  "file": "install-mac.sh",
+  "what": "a secret is printed",
+  "old": "{ printf '%s' \"$val\" > \"$ms_f.new\"",
+  "new": "{ printf '%s\\n' \"$val\"; printf '%s' \"$val\" > \"$ms_f.new\"",
+  "fails": [
+   "IT-M04"
+  ]
+ },
+ {
+  "id": "IMM-045",
+  "file": "install-mac.sh",
+  "what": "an existing secret is not checked for hex characters",
+  "old": "case $ms_v in \"\"|*[!0123456789abcdef]*) ms_v=\"\"; stop",
+  "new": "case $ms_v in \"\") ms_v=\"\"; stop",
+  "fails": [
+   "IT-M04"
+  ]
+ },
+ {
+  "id": "IMM-050",
+  "file": "install-mac.sh",
+  "what": "a failing removal of the token copy is silent",
+  "old": "token_copy_rm || warn \"the temporary copy of the token in the server container could not be removed (it lives only as long as the container)\"",
+  "new": "token_copy_rm || :",
+  "fails": [
+   "IT-M07"
+  ]
+ },
+ {
+  "id": "IMM-051",
+  "file": "install-mac.sh",
+  "what": "the token file is made mode 644",
+  "old": "chmod 600 \"$part\" ||",
+  "new": "chmod 644 \"$part\" ||",
+  "fails": [
+   "IT-M15"
+  ]
+ },
+ {
+  "id": "IMM-052",
+  "file": "install-mac.sh",
+  "what": "a reissue may create a project (no --require-existing)",
+  "old": "--token-file \"$token_in_container\" --require-existing",
+  "new": "--token-file \"$token_in_container\"",
+  "fails": [
+   "IT-M15"
+  ]
+ },
+ {
+  "id": "IMM-053",
+  "file": "install-mac.sh",
+  "what": "the token copy's removal names another path than the token copy",
+  "old": "token_copy_rm() { ( trap - EXIT HUP INT TERM; docker exec cv2-s5-server rm -f \"$token_in_container\" >/dev/null 2>&1 ); }",
+  "new": "token_copy_rm() { ( trap - EXIT HUP INT TERM; docker exec cv2-s5-server rm -f /run/cortex/other.token >/dev/null 2>&1 ); }",
+  "fails": [
+   "IT-M07"
+  ]
+ },
+ {
+  "id": "IMM-060",
+  "file": "install-mac.sh",
+  "what": "a launchd refusal does not end the install (u2 by default)",
+  "old": "|| stop \"$EX_BACKUP\" launchd_failed \"\" \"the launchd backup agents could not be installed (see the message above)\"",
+  "new": "|| :",
+  "fails": [
+   "IT-M08"
+  ]
+ },
+ {
+  "id": "IMM-061",
+  "file": "install-mac.sh",
+  "what": "the u2 flag can be turned OFF from the environment (without_backups=0 reaches the launchd step)",
+  "old": "reissue=0 without_backups=1   # u2 BY DEFAULT",
+  "new": "reissue=0 without_backups=${without_backups:-1}   # u2 BY DEFAULT",
+  "fails": [
+   "IT-M08b"
+  ]
+ },
+ {
+  "id": "IMM-062",
+  "file": "install-mac.sh",
+  "what": "the launchd tool gets the wrong home",
+  "old": "install --home \"$home_dir\" --db-container cv2-s5-db",
+  "new": "install --home \"$HOME\" --db-container cv2-s5-db",
+  "fails": [
+   "IT-M08"
+  ]
+ },
+ {
+  "id": "IMM-063",
+  "file": "install-mac.sh",
+  "what": "the u2 warning is missing",
+  "old": "  warn \"the backups are NOT scheduled: no automatic backup exists on the Mac in this release (the backup tools are not available for macOS yet), so the launchd step was skipped; back your data up yourself\"",
+  "new": "  :",
+  "fails": [
+   "IT-M08b"
+  ]
+ },
+ {
+  "id": "IMM-064",
+  "file": "install-mac.sh",
+  "what": "the summary's step 8 does not carry the advice to back the data up yourself",
+  "old": "sum_set 8 \"not scheduled\" \"no automatic backup on the Mac in 0.2.2; back your data up yourself\"; else sum_set 8 ok \"the two launchd agents\"",
+  "new": "sum_set 8 \"not scheduled\" \"no automatic backup on the Mac in 0.2.2\"; else sum_set 8 ok \"the two launchd agents\"",
+  "fails": [
+   "IT-M08b"
+  ]
+ },
+ {
+  "id": "IMM-065",
+  "file": "install-mac.sh",
+  "what": "the flag does not skip the launchd tool",
+  "old": "if [ \"$without_backups\" -eq 1 ]; then",
+  "new": "if false; then",
+  "fails": [
+   "IT-M08b"
+  ]
+ },
+ {
+  "id": "IMM-066",
+  "file": "install-mac.sh",
+  "what": "launchd-run is not installed into the home",
+  "old": "if [ \"$without_backups\" -eq 0 ]; then\n  lr_src=",
+  "new": "if false; then\n  lr_src=",
+  "fails": [
+   "IT-M08"
+  ]
+ },
+ {
+  "id": "IMM-070",
+  "file": "install-mac.sh",
+  "what": "an unknown option has another exit code",
+  "old": "*) die \"unknown argument: $1 (try --help)\" ;;",
+  "new": "*) fail 9 \"unknown argument: $1 (try --help)\" ;;",
+  "fails": [
+   "IT-M09"
+  ]
+ },
+ {
+  "id": "IMM-071",
+  "file": "install-mac.sh",
+  "what": "missing --project or --lead has another exit code",
+  "old": "die \"--project and --lead are required (try --help)\"",
+  "new": "fail 9 \"--project and --lead are required (try --help)\"",
+  "fails": [
+   "IT-M09"
+  ]
+ },
+ {
+  "id": "IMM-072",
+  "file": "install-mac.sh",
+  "what": "a relative --home has another exit code",
+  "old": "die \"--home must be an absolute path\"",
+  "new": "fail 9 \"--home must be an absolute path\"",
+  "fails": [
+   "IT-M11"
+  ]
+ },
+ {
+  "id": "IMM-075",
+  "file": "install-mac.sh",
+  "what": "a home that is a link is followed",
+  "old": "[ ! -L \"$home_dir\" ] || stop \"$EX_MACHINE\" home_not_real \"$home_dir\" \"$home_dir is a symbolic link; it must be a real directory\"",
+  "new": ":",
+  "fails": [
+   "IT-M03b"
+  ]
+ },
+ {
+  "id": "IMM-076",
+  "file": "install-mac.sh",
+  "what": "a home that belongs to someone else is accepted",
+  "old": "[ ! -d \"$home_dir\" ] || [ -O \"$home_dir\" ] || stop",
+  "new": "[ ! -d \"$home_dir\" ] || true || stop",
+  "fails": [
+   "IT-M03b"
+  ]
+ },
+ {
+  "id": "IMM-080",
+  "file": "install-mac.sh",
+  "what": "the helper directory is not removed on every exit",
+  "old": "    case ${shim_made##*/} in .cortex-install-shim.????????) { [ -d \"$shim_made\" ] && [ ! -L \"$shim_made\" ]; } && rm -rf -- \"$shim_made\" || : ;; esac",
+  "new": "    :",
+  "fails": [
+   "IT-M06b"
+  ]
+ },
+ {
+  "id": "IMM-081",
+  "file": "install-mac.sh",
+  "what": "the roles script runs without the podman helper",
+  "old": "PATH=\"$shim_made:$SAFE_PATH\" sh \"$rel_dir/db-roles.sh\"",
+  "new": "sh \"$rel_dir/db-roles.sh\"",
+  "fails": [
+   "IT-M06b"
+  ]
+ },
+ {
+  "id": "IMM-082",
+  "file": "install-mac.sh",
+  "what": "a database with trust rules is accepted",
+  "old": "[ \"$trust_rules\" -eq 0 ] || stop \"$EX_START\" db_trust",
+  "new": "[ \"$trust_rules\" -ge 0 ] || stop \"$EX_START\" db_trust",
+  "fails": [
+   "IT-M14"
+  ]
+ },
+ {
+  "id": "IMM-083",
+  "file": "install-mac.sh",
+  "what": "an install is never finished",
+  "old": "  inf_uid=$(id -u) || return 1",
+  "new": "  return 1",
+  "fails": [
+   "IT-M13"
+  ]
+ },
+ {
+  "id": "IMM-084",
+  "file": "install-mac.sh",
+  "what": "the finished check ignores the launchd status",
+  "old": "    \"$here/../scripts/launchd-backup\" status >/dev/null 2>&1 || return 1",
+  "new": "    :",
+  "fails": [
+   "IT-M13"
+  ]
+ },
+ {
+  "id": "IMM-085",
+  "file": "install-mac.sh",
+  "what": "the finished check reads r-- as 5 (mode_of)",
+  "old": "r--) mo_d=4",
+  "new": "r--) mo_d=5",
+  "fails": [
+   "IT-M13"
+  ]
+ },
+ {
+  "id": "IMM-086",
+  "file": "install-mac.sh",
+  "what": "the finished check accepts any secret mode",
+  "old": "[ \"$(mode_of \"$inf_f\")\" = \"$SECRET_FILE_MODE\" ]; } || return 1",
+  "new": "true; } || return 1",
+  "fails": [
+   "IT-M13"
+  ]
+ },
+ {
+  "id": "IMM-090",
+  "file": "install-mac.sh",
+  "what": "a world-writable GNU tool, link target or directory is accepted",
+  "old": "case ${gtu_m#??} in 2|3|6|7) stop",
+  "new": "case ${gtu_m#??} in 2|3|6|7) : stop",
+  "fails": [
+   "IT-M10g"
+  ]
+ },
+ {
+  "id": "IMM-091",
+  "file": "install-mac.sh",
+  "what": "the owner of a GNU tool is not looked at",
+  "old": "{ [ \"$gtu_u\" = 0 ] || [ \"$gtu_u\" = \"$gtu_me\" ]; } || stop",
+  "new": "{ true; } || stop",
+  "fails": [
+   "IT-M10g"
+  ]
+ },
+ {
+  "id": "IMM-092",
+  "file": "install-mac.sh",
+  "what": "a GNU tool owned by root is refused",
+  "old": "{ [ \"$gtu_u\" = 0 ] || [ \"$gtu_u\" = \"$gtu_me\" ]; } || stop",
+  "new": "{ [ \"$gtu_u\" = \"$gtu_me\" ]; } || stop",
+  "fails": [
+   "IT-M10g"
+  ]
+ },
+ {
+  "id": "IMM-093",
+  "file": "install-mac.sh",
+  "what": "a GROUP-writable GNU tool is refused (Homebrew normal state)",
+  "old": "case ${gtu_m#??} in 2|3|6|7) stop \"$EX_PREREQ\" gnu_tool_unsafe \"$gtu_t: $gtu_p is writable by everyone\"",
+  "new": "case $gtu_m in ?[2367]?|??[2367]) stop \"$EX_PREREQ\" gnu_tool_unsafe \"$gtu_t: $gtu_p is writable by everyone\"",
+  "fails": [
+   "IT-M10g"
+  ]
+ },
+ {
+  "id": "IMM-094",
+  "file": "install-mac.sh",
+  "what": "a symbolic link is not resolved to its real file",
+  "old": "  gtu_real=$(gnu_resolve \"$gtu_f\") ||",
+  "new": "  gtu_real=$(printf '%s\\n' \"$gtu_f\") ||",
+  "fails": [
+   "IT-M10g"
+  ]
+ },
+ {
+  "id": "IMM-095",
+  "file": "install-mac.sh",
+  "what": "the physical directory of the real file is not looked at",
+  "old": "for gtu_p in \"${gtu_f%/*}\" \"$gtu_real\" \"$gtu_rd\"; do",
+  "new": "for gtu_p in \"${gtu_f%/*}\" \"$gtu_real\"; do",
+  "fails": [
+   "IT-M10g"
+  ]
+ },
+ {
+  "id": "IMM-096",
+  "file": "install-mac.sh",
+  "what": "the configured directory (the link directory) is not looked at",
+  "old": "for gtu_p in \"${gtu_f%/*}\" \"$gtu_real\" \"$gtu_rd\"; do",
+  "new": "for gtu_p in \"$gtu_real\" \"$gtu_rd\"; do",
+  "fails": [
+   "IT-M10g"
+  ]
+ },
+ {
+  "id": "IMM-097",
+  "file": "install-mac.sh",
+  "what": "a path that cannot be inspected is accepted",
+  "old": "gtu_s=$(\"$MAC_STAT\" -f '%u %Lp' -- \"$gtu_p\" 2>/dev/null) || stop \"$EX_PREREQ\" gnu_tool_unsafe \"$gtu_t: $gtu_p could not be inspected\" \"the GNU tool $gtu_t is not trusted\"",
+  "new": "gtu_s=$(\"$MAC_STAT\" -f '%u %Lp' -- \"$gtu_p\" 2>/dev/null) || gtu_s=\"0 755\"",
+  "fails": [
+   "IT-M10g"
+  ]
+ },
+ {
+  "id": "IMM-098",
+  "file": "install-mac.sh",
+  "what": "a GNU tool is RUN (--version) before it is judged",
+  "old": "    gnu_trust_ok \"$gs_t\" \"$gt_path\"\n    gs_v=$(\"$gt_path\" --version 2>/dev/null | sed -n 1p) || gs_v=\"\"",
+  "new": "    gs_v=$(\"$gt_path\" --version 2>/dev/null | sed -n 1p) || gs_v=\"\"\n    gnu_trust_ok \"$gs_t\" \"$gt_path\"",
+  "fails": [
+   "IT-M10g"
+  ]
+ },
+ {
+  "id": "IMM-099",
+  "file": "install-mac.sh",
+  "what": "the environment can name the stat tool",
+  "old": "MAC_STAT='/usr/bin/stat'",
+  "new": "MAC_STAT=${MAC_STAT:-'/usr/bin/stat'}",
+  "fails": [
+   "IT-M10g"
+  ]
+ },
+ {
+  "id": "IMM-100",
+  "file": "install-mac.sh",
+  "what": "the include is absent and a release install does not refuse early",
+  "old": "{ [ \"$release_given\" -eq 1 ] || [ \"$from_given\" -eq 1 ] || [ \"$base_given\" -eq 1 ]; } && ! command -v rel_fetch",
+  "new": "{ false; } && ! command -v rel_fetch",
+  "fails": [
+   "IT-M16"
+  ]
+ },
+ {
+  "id": "IMM-101",
+  "file": "install-mac.sh",
+  "what": "only --release counts (--from and --base-url fall through without a fetch file)",
+  "old": "|| [ \"$from_given\" -eq 1 ] || [ \"$base_given\" -eq 1 ]; } && ! command -v rel_fetch",
+  "new": "; } && ! command -v rel_fetch",
+  "fails": [
+   "IT-M16"
+  ]
+ },
+ {
+  "id": "IMM-102",
+  "file": "install-mac.sh",
+  "what": "the refusal has the fetch exit code, not the trust one",
+  "old": "stop \"$EX_TRUST\" trust_missing \"\" \"a release was asked for",
+  "new": "stop \"$EX_FETCH\" trust_missing \"\" \"a release was asked for",
+  "fails": [
+   "IT-M16"
+  ]
+ },
+ {
+  "id": "IMM-103",
+  "file": "install-mac.sh",
+  "what": "the roles step does not make the platform role",
+  "old": "$modules $roles_platform || stop \"$EX_START\" roles_failed",
+  "new": "$modules || stop \"$EX_START\" roles_failed",
+  "fails": [
+   "IT-M06b"
+  ]
+ },
+ {
+  "id": "IMM-104",
+  "file": "install-mac.sh",
+  "what": "the platform role is made under another name",
+  "old": "roles_platform=platform\n# shellcheck disable=SC2086",
+  "new": "roles_platform=platforms\n# shellcheck disable=SC2086",
+  "fails": [
+   "IT-M06b"
+  ]
+ },
+ {
+  "id": "IMM-105",
+  "file": "install-mac.sh",
+  "what": "a finished install calls say_done without the install log value",
+  "old": "\"see-the-summary\" \"${CORTEX_LOG:-none}\" || :",
+  "new": "\"see-the-summary\" $([ \"$1\" = again ] || printf '%s' \"${CORTEX_LOG:-none}\") || :",
+  "fails": [
+   "IT-M17"
+  ]
+ },
+ {
+  "id": "IMM-106",
+  "file": "install-mac.sh",
+  "what": "the end of an install calls say_done without the install log value",
+  "old": "\"see-the-summary\" \"${CORTEX_LOG:-none}\" || :",
+  "new": "\"see-the-summary\" $([ \"$1\" = again ] && printf '%s' \"${CORTEX_LOG:-none}\") || :",
+  "fails": [
+   "IT-M17"
+  ]
+ },
+ {
+  "id": "IMM-107",
+  "file": "install-mac.sh",
+  "what": "the end of an install gives an EMPTY install log value when CORTEX_LOG is not set",
+  "old": "\"see-the-summary\" \"${CORTEX_LOG:-none}\" || :",
+  "new": "\"see-the-summary\" \"$([ \"$1\" = again ] && printf '%s' \"${CORTEX_LOG:-none}\" || printf '%s' \"${CORTEX_LOG:-}\")\" || :",
+  "fails": [
+   "IT-M17"
+  ]
+ },
+ {
+  "id": "IMM-108",
+  "file": "install-mac.sh",
+  "what": "a finished install gives an EMPTY install log value when CORTEX_LOG is not set",
+  "old": "\"see-the-summary\" \"${CORTEX_LOG:-none}\" || :",
+  "new": "\"see-the-summary\" \"$([ \"$1\" = again ] && printf '%s' \"${CORTEX_LOG:-}\" || printf '%s' \"${CORTEX_LOG:-none}\")\" || :",
+  "fails": [
+   "IT-M17"
+  ]
+ },
+ {
+  "id": "IMM-109",
+  "file": "install-mac.sh",
+  "what": "the end of an install ignores CORTEX_LOG (always none)",
+  "old": "\"see-the-summary\" \"${CORTEX_LOG:-none}\" || :",
+  "new": "\"see-the-summary\" \"$([ \"$1\" = again ] && printf '%s' \"${CORTEX_LOG:-none}\" || echo none)\" || :",
+  "fails": [
+   "IT-M17"
+  ]
+ },
+ {
+  "id": "IMM-110",
+  "file": "install-mac.sh",
+  "what": "a finished install ignores CORTEX_LOG (always none)",
+  "old": "\"see-the-summary\" \"${CORTEX_LOG:-none}\" || :",
+  "new": "\"see-the-summary\" \"$([ \"$1\" = again ] && echo none || printf '%s' \"${CORTEX_LOG:-none}\")\" || :",
+  "fails": [
+   "IT-M17"
+  ]
+ },
+ {
+  "id": "IMM-111",
+  "file": "install-mac.sh",
+  "what": "the --project refusal names the lead option",
+  "old": "stop \"$EX_USAGE\" bad_name project ",
+  "new": "stop \"$EX_USAGE\" bad_name lead ",
+  "fails": [
+   "IT-M19"
+  ]
+ },
+ {
+  "id": "IMM-112",
+  "file": "install-mac.sh",
+  "what": "the --lead refusal names the project option",
+  "old": "stop \"$EX_USAGE\" bad_name lead ",
+  "new": "stop \"$EX_USAGE\" bad_name project ",
+  "fails": [
+   "IT-M19"
+  ]
+ },
+ {
+  "id": "IMM-113",
+  "file": "install-mac.sh",
+  "what": "the name cause does not say the rule in words",
+  "old": "it must start with a small letter, then only small letters, digits and hyphens, 32 characters at most\"; m_fix=",
+  "new": "it must be a valid name\"; m_fix=",
+  "fails": [
+   "IT-M19"
+  ]
+ },
+ {
+  "id": "IMM-114",
+  "file": "install-mac.sh",
+  "what": "the last line of the --project refusal is the bare pattern again",
+  "old": "stop \"$EX_USAGE\" bad_name project \"--project must start with a small letter, then only small letters, digits and hyphens, 32 characters at most; use such a name\"",
+  "new": "stop \"$EX_USAGE\" bad_name project \"--project must match [a-z][a-z0-9-]{0,31}\"",
+  "fails": [
+   "IT-M19"
+  ]
+ },
+ {
+  "id": "IMM-115",
+  "file": "install-mac.sh",
+  "what": "the label home_not_real of the Mac table is home_unsafe again (the id of another lane's table)",
+  "old": "    home_not_real) m_cause=",
+  "new": "    home_unsafe) m_cause=",
+  "fails": [
+   "IT-M21"
+  ]
+ },
+ {
+  "id": "IMM-116",
+  "file": "install-mac.sh",
+  "what": "the label anchor_unusable of the Mac table is trust_key again (the id of another lane's table)",
+  "old": "    anchor_unusable) m_cause=",
+  "new": "    trust_key) m_cause=",
+  "fails": [
+   "IT-M21"
+  ]
+ },
+ {
+  "id": "IMM-117",
+  "file": "install-mac.sh",
+  "what": "the label docker_not_found of the Mac table is docker_missing again (the id of the prerequisite table)",
+  "old": "    docker_not_found) m_cause=",
+  "new": "    docker_missing) m_cause=",
+  "fails": [
+   "IT-M21"
+  ]
+ },
+ {
+  "id": "IMM-118",
+  "file": "install-mac.sh",
+  "what": "the token_failed cause claims nothing was written again",
+  "old": "; no sign-in file was written\"; m_fix=\"read docker logs cv2-s5-server",
+  "new": "; nothing was written\"; m_fix=\"read docker logs cv2-s5-server",
+  "fails": [
+   "IT-M20"
+  ]
+ },
+ {
+  "id": "IMM-119",
+  "file": "install-mac.sh",
+  "what": "the unreadable-rules line is the old bare sentence",
+  "old": "die \"could not read the database's access rules: check docker logs cv2-s5-db, then run this installer again (that is safe); this refusal did not touch the database's rules, data or volume, and what the installer has made so far stays in place\"",
+  "new": "die \"could not read the effective pg_hba rules from the database\"",
+  "fails": [
+   "IT-M20"
+  ]
+ },
+ {
+  "id": "IMM-120",
+  "file": "install-mac.sh",
+  "what": "the not-a-number line claims nothing was changed again",
+  "old": "(got: $(printf '%.20s' \"$trust_rules\")): check docker logs cv2-s5-db, then run this installer again (that is safe); this refusal did not touch the database's rules, data or volume, and what the installer has made so far stays in place\" ;; esac",
+  "new": "(got: $(printf '%.20s' \"$trust_rules\")); nothing was changed\" ;; esac",
+  "fails": [
+   "IT-M20"
+  ]
+ },
+ {
+  "id": "IMM-121",
+  "file": "install-mac.sh",
+  "what": "the trusting-database line claims nothing was changed or deleted again",
+  "old": "(it was created before the auth flags); this refusal did not touch the database's rules, data or volume, and what the installer has made so far stays in place. See",
+  "new": "(it was created before the auth flags); nothing was changed or deleted. See",
+  "fails": [
+   "IT-M20"
+  ]
+ },
+ {
+  "id": "IMM-122",
+  "file": "install-mac.sh",
+  "what": "the db_trust catalogue text claims the installer never changes or deletes a database again",
+  "old": "m_fix=\"this refusal changed nothing in the database and the installer deletes no volume: read S5-PEER-AUTH-MAP.md for the explicit step, then run this installer again (that is safe)\" ;;",
+  "new": "m_fix=\"this installer never changes or deletes a database: read S5-PEER-AUTH-MAP.md for the explicit step\" ;;",
+  "fails": [
+   "IT-M20"
+  ]
+ },
+ {
+  "id": "IMM-123",
+  "file": "install-mac.sh",
+  "what": "SSL_CERT_FILE is not unset",
+  "old": "OPENSSL_ENGINES SSL_CERT_FILE SSL_CERT_DIR GCONV_PATH",
+  "new": "OPENSSL_ENGINES SSL_CERT_DIR GCONV_PATH",
+  "fails": [
+   "IT-M23",
+   "IT-M24"
+  ]
+ },
+ {
+  "id": "IMM-124",
+  "file": "install-mac.sh",
+  "what": "SSL_CERT_DIR is not unset",
+  "old": "SSL_CERT_FILE SSL_CERT_DIR GCONV_PATH",
+  "new": "SSL_CERT_FILE GCONV_PATH",
+  "fails": [
+   "IT-M23",
+   "IT-M24"
+  ]
+ },
+ {
+  "id": "IMM-125",
+  "file": "install-mac.sh",
+  "what": "CURL_CA_BUNDLE is not unset",
+  "old": "GCONV_PATH CURL_CA_BUNDLE SSLKEYLOGFILE",
+  "new": "GCONV_PATH SSLKEYLOGFILE",
+  "fails": [
+   "IT-M24"
+  ]
+ },
+ {
+  "id": "IMM-126",
+  "file": "install-mac.sh",
+  "what": "SSLKEYLOGFILE is not unset",
+  "old": "CURL_CA_BUNDLE SSLKEYLOGFILE CURL_SSL_BACKEND",
+  "new": "CURL_CA_BUNDLE CURL_SSL_BACKEND",
+  "fails": [
+   "IT-M24"
+  ]
+ },
+ {
+  "id": "IMM-127",
+  "file": "install-mac.sh",
+  "what": "CURL_SSL_BACKEND is not unset",
+  "old": "SSLKEYLOGFILE CURL_SSL_BACKEND QLOGDIR",
+  "new": "SSLKEYLOGFILE QLOGDIR",
+  "fails": [
+   "IT-M24"
+  ]
+ },
+ {
+  "id": "IMM-128",
+  "file": "install-mac.sh",
+  "what": "QLOGDIR is not unset",
+  "old": "CURL_SSL_BACKEND QLOGDIR DOCKER_HOST",
+  "new": "CURL_SSL_BACKEND DOCKER_HOST",
+  "fails": [
+   "IT-M24"
+  ]
+ },
+ {
+  "id": "IMM-129",
+  "file": "install-mac.sh",
+  "what": "a proxy name is moved into the list of the whole run (every later step loses it)",
+  "old": "CURL_SSL_BACKEND QLOGDIR DOCKER_HOST",
+  "new": "CURL_SSL_BACKEND QLOGDIR http_proxy DOCKER_HOST",
+  "fails": [
+   "IT-M24"
+  ]
+ },
+ {
+  "id": "IMM-130",
+  "file": "install-mac.sh",
+  "what": "rel_fetch_noproxy does not take the proxy names out",
+  "old": "  unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY all_proxy ALL_PROXY no_proxy NO_PROXY\n",
+  "new": "  :\n",
+  "fails": [
+   "IT-M24"
+  ]
+ },
+ {
+  "id": "IMM-131",
+  "file": "install-mac.sh",
+  "what": "rel_fetch_noproxy does not put the caller's names back",
+  "old": "  for rfn_n in $rfn_set; do eval \"$rfn_n=\\$rfn_v_$rfn_n; export $rfn_n\"; done\n",
+  "new": "  :\n",
+  "fails": [
+   "IT-M24"
+  ]
+ },
+ {
+  "id": "IMM-132",
+  "file": "install-mac.sh",
+  "what": "rel_fetch_noproxy loses the status of rel_fetch",
+  "old": "  return \"$rfn_rc\"\n",
+  "new": "  return 0\n",
+  "fails": [
+   "IT-M24"
+  ]
+ },
+ {
+  "id": "IMM-133",
+  "file": "install-mac.sh",
+  "what": "a name the caller set to the EMPTY string is treated as not set (and comes back unset)",
+  "old": "\\\"\\${$rfn_n+x}\\\" = x ]",
+  "new": "\\\"\\${$rfn_n:+x}\\\" = x ]",
+  "fails": [
+   "IT-M24"
+  ]
+ },
+ {
+  "id": "IMM-134",
+  "file": "install-mac.sh",
+  "what": "the release download is called bare, with the caller's proxy names",
+  "old": "run_step \"$EX_FETCH\" \"$EX_FETCH\" rel_fetch_noproxy \"$CORTEX_RELEASE\"",
+  "new": "run_step \"$EX_FETCH\" \"$EX_FETCH\" rel_fetch \"$CORTEX_RELEASE\"",
+  "fails": [
+   "IT-M24"
+  ]
+ },
+ {
+  "id": "IMM-135",
+  "file": "install-mac.sh",
+  "what": "a name without a slash maps to / instead of the current directory",
+  "old": "  *) here_dir=. ;;",
+  "new": "  *) here_dir=/ ;;",
+  "fails": [
+   "IT-M22"
+  ]
+ },
+ {
+  "id": "IMM-136",
+  "file": "install-mac.sh",
+  "what": "a root-level script maps to the current directory instead of /",
+  "old": "[ -n \"$here_dir\" ] || here_dir=/ ;;",
+  "new": "[ -n \"$here_dir\" ] || here_dir=. ;;",
+  "fails": [
+   "IT-M22"
+  ]
+ },
+ {
+  "id": "IMM-137",
+  "file": "install-mac.sh",
+  "what": "the trailing slashes of the own directory are not stripped",
+  "old": "       while case $here_dir in ?*/) true ;; *) false ;; esac; do here_dir=${here_dir%/}; done\n",
+  "new": "       :\n",
+  "fails": [
+   "IT-M22"
+  ]
+ },
+ {
+  "id": "IMM-138",
+  "file": "install-mac.sh",
+  "what": "the own directory is learned with dirname again",
+  "old": "here=$(CDPATH= cd -- \"$here_dir\" && pwd)",
+  "new": "here=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)",
+  "fails": [
+   "IT-M23"
+  ]
+ },
+ {
+  "id": "IMM-139",
+  "file": "install-mac.sh",
+  "what": "u2 is no longer the default: the launchd step runs unless --without-backups is given",
+  "old": "reissue=0 without_backups=1   # u2 BY DEFAULT",
+  "new": "reissue=0 without_backups=0   # u2 BY DEFAULT",
+  "fails": [
+   "IT-M08b"
+  ]
+ },
+ {
+  "id": "IMM-140",
+  "file": "install-mac.sh",
+  "what": "--with-backups is ignored (the launchd step can never be turned on)",
+  "old": "    --with-backups) without_backups=0; shift ;;",
+  "new": "    --with-backups) shift ;;",
+  "fails": [
+   "IT-M08",
+   "IT-M08b"
+  ]
+ },
+ {
+  "id": "IMM-141",
+  "file": "install-mac.sh",
+  "what": "a release without backup scripts is refused even when the backups are not scheduled",
+  "old": "if [ \"$reissue\" -eq 0 ] && [ \"$without_backups\" -eq 0 ]; then\n  for f in $backup_scripts;",
+  "new": "if [ \"$reissue\" -eq 0 ]; then\n  for f in $backup_scripts;",
+  "fails": [
+   "IT-M08b"
+  ]
+ },
+ {
+  "id": "IMM-142",
+  "file": "install-mac.sh",
+  "what": "the backup scripts are copied without looking (a missing one is fatal in u2)",
+  "old": "  [ \"$without_backups\" -eq 0 ] || [ -f \"$scripts_src/$f\" ] || continue\n  cp \"$scripts_src/$f\" \"$home_dir/bin/$f.new\"",
+  "new": "  cp \"$scripts_src/$f\" \"$home_dir/bin/$f.new\"",
+  "fails": [
+   "IT-M08b"
+  ]
+ },
+ {
+  "id": "IMM-143",
+  "file": "install-mac.sh",
+  "what": "the render tool is looked up only beside the installer (a downloaded install.sh has no scripts/ there)",
+  "old": "render_tool=\"$rel_dir/bin/docker-compose-render\"; [ -f \"$render_tool\" ] || render_tool=\"$here/../scripts/docker-compose-render\"",
+  "new": "render_tool=\"$here/../scripts/docker-compose-render\"",
+  "fails": [
+   "IT-M25"
+  ]
+ },
+ {
+  "id": "IMM-144",
+  "file": "install-mac.sh",
+  "what": "the lint is asked for even where no usable python3 exists",
+  "old": "if [ -n \"$MAC_PYTHON\" ] || py_usable; then",
+  "new": "if true; then",
+  "fails": [
+   "IT-M05"
+  ]
+ },
+ {
+  "id": "IMM-145",
+  "file": "install-mac.sh",
+  "what": "python3 is judged usable even when it is the Command Line Tools stub",
+  "old": "if [ \"$pu_p\" = /usr/bin/python3 ] && [ \"$(uname -s)\" = Darwin ] && ! xcode-select -p >/dev/null 2>&1; then return 1; fi",
+  "new": "if false; then return 1; fi",
+  "fails": [
+   "IT-M26"
+  ]
+ },
+ {
+  "id": "IMM-146",
+  "file": "install-fetch.sh",
+  "what": "the Mac fetch copy unpacks the Linux archive name (cortex-V-x86_64-linux.tar.gz)",
+  "old": "    ru_tar=cortex-$ru_ver-macos.tar.gz",
+  "new": "    ru_tar=cortex-$ru_ver-x86_64-linux.tar.gz",
+  "fails": [
+   "IT-M25"
+  ]
+ },
+ {
+  "id": "IMM-147",
+  "file": "install-fetch.sh",
+  "what": "the Mac fetch copy loads the Linux image name (cortex-server-V-x86_64.oci.tar)",
+  "old": "    rl_image=cortex-server-$rl_ver-aarch64.oci.tar",
+  "new": "    rl_image=cortex-server-$rl_ver-x86_64.oci.tar",
+  "fails": [
+   "IT-M25"
+  ]
+ },
+ {
+  "id": "IMM-148",
+  "file": "install-fetch.sh",
+  "what": "the loaded image is checked with Podman's 'image exists' (Docker has none)",
+  "old": "rel_tool_podman image inspect \"$rl_ref\"",
+  "new": "rel_tool_podman image exists \"$rl_ref\"",
+  "fails": [
+   "IT-M25"
+  ]
+ },
+ {
+  "id": "IMM-149",
+  "file": "install-fetch.sh",
+  "what": "install.meta may say member list 2 (the Linux list) instead of the Mac's 3",
+  "old": "            MEMBER_LIST) [ \"$rt_val\" = 3 ] ||",
+  "new": "            MEMBER_LIST) [ \"$rt_val\" = 2 ] ||",
+  "fails": [
+   "IT-M25"
+  ]
+ },
+ {
+  "id": "IMM-150",
+  "file": "install-fetch.sh",
+  "what": "the render tool of the release is not an executable member (mode 0644 instead of 0755)",
+  "old": "        db-roles.sh|bin/docker-compose-render|bin/docker-compose-lint) printf '%s\\n' '- rwxr-xr-x' ;;",
+  "new": "        db-roles.sh|bin/docker-compose-lint) printf '%s\\n' '- rwxr-xr-x' ;;",
+  "fails": [
+   "IT-M25"
+  ]
+ },
+ {
+  "id": "IMM-152",
+  "file": "install-prereq.sh",
+  "what": "the PATCH of docker compose is not compared (2.24.0 to 2.24.3 pass: mike MAC-MIKE-01)",
+  "old": "&& [ \"$pl_pat\" -lt \"$MAC_COMPOSE_FLOOR_PATCH\" ]; then pl_below=1",
+  "new": "&& [ \"$pl_pat\" -lt 0 ]; then pl_below=1",
+  "fails": [
+   "IT-M01c"
+  ]
+ },
+ {
+  "id": "IMM-153",
+  "file": "install-prereq.sh",
+  "what": "the patch boundary is off by one (2.24.4 itself is refused)",
+  "old": "[ \"$pl_pat\" -lt \"$MAC_COMPOSE_FLOOR_PATCH\" ]",
+  "new": "[ \"$pl_pat\" -le \"$MAC_COMPOSE_FLOOR_PATCH\" ]",
+  "fails": [
+   "IT-M01c"
+  ]
+ },
+ {
+  "id": "IMM-154",
+  "file": "install-prereq.sh",
+  "what": "the Compose floor patch is 3 (2.24.3 passes)",
+  "old": "MAC_COMPOSE_FLOOR_PATCH=4;",
+  "new": "MAC_COMPOSE_FLOOR_PATCH=3;",
+  "fails": [
+   "IT-M01c"
+  ]
+ },
+ {
+  "id": "IMM-155",
+  "file": "install-prereq.sh",
+  "what": "a major above the floor is judged by its minor (3.0.0 is refused)",
+  "old": "elif [ \"$pl_maj\" -eq \"$MAC_COMPOSE_FLOOR_MAJOR\" ]; then",
+  "new": "elif [ \"$pl_maj\" -ge \"$MAC_COMPOSE_FLOOR_MAJOR\" ]; then",
+  "fails": [
+   "IT-M01c"
+  ]
+ },
+ {
+  "id": "IMM-156",
+  "file": "install-prereq.sh",
+  "what": "a minor above the floor is judged by its patch (2.25.0 is refused)",
+  "old": "elif [ \"$pl_min\" -eq \"$MAC_COMPOSE_FLOOR_MINOR\" ] && [ \"$pl_pat\"",
+  "new": "elif [ \"$pl_min\" -ge \"$MAC_COMPOSE_FLOOR_MINOR\" ] && [ \"$pl_pat\"",
+  "fails": [
+   "IT-M01c"
+  ]
+ },
+ {
+  "id": "IMM-157",
+  "file": "install-prereq.sh",
+  "what": "a missing patch (2.24) counts as high, not as 0 (it passes)",
+  "old": "*.*) pl_pat=${pl_rest#*.}; pl_pat=${pl_pat%%.*} ;; *) pl_pat=0 ;; esac",
+  "new": "*.*) pl_pat=${pl_rest#*.}; pl_pat=${pl_pat%%.*} ;; *) pl_pat=99 ;; esac",
+  "fails": [
+   "IT-M01c"
+  ]
+ },
+ {
+  "id": "IMM-158",
+  "file": "install-prereq.sh",
+  "what": "an empty or unreadable patch (2.24.) counts as high, not as 0 (it passes)",
+  "old": "case $pl_pat in \"\"|*[!0123456789]*) pl_pat=0 ;; esac",
+  "new": "case $pl_pat in \"\"|*[!0123456789]*) pl_pat=99 ;; esac",
+  "fails": [
+   "IT-M01c"
+  ]
+ },
+ {
+  "id": "IMM-159",
+  "file": "install-prereq.sh",
+  "what": "the refusal says 2.24, not 2.24.4 (the cause does not name the floor)",
+  "old": "older than version $MAC_COMPOSE_FLOOR_MAJOR.$MAC_COMPOSE_FLOOR_MINOR.$MAC_COMPOSE_FLOOR_PATCH${2:+ (found $2)}\"",
+  "new": "older than version $MAC_COMPOSE_FLOOR_MAJOR.$MAC_COMPOSE_FLOOR_MINOR${2:+ (found $2)}\"",
+  "fails": [
+   "IT-M01c"
+  ]
+ },
+ {
+  "id": "IMM-160",
+  "file": "install-prereq.sh",
+  "what": "--yes also accepts Homebrew's script (no yes of its own)",
+  "old": "pq_rc=0; pq_ask \"install: Homebrew's installer is a script from",
+  "new": "pq_rc=0; [ \"${CORTEX_YES:-0}\" = 1 ] || pq_ask \"install: Homebrew's installer is a script from",
+  "fails": [
+   "IT-M32",
+   "IT-M33"
+  ]
+ },
+ {
+  "id": "IMM-161",
+  "file": "install-prereq.sh",
+  "what": "no terminal and no --yes goes on without consent",
+  "old": "    2) stop \"$EX_PREREQ\" no_tty \"\" \"a terminal is required to confirm the plan\" ;;",
+  "new": "    2) return 0 ;;",
+  "fails": [
+   "IT-M32"
+  ]
+ },
+ {
+  "id": "IMM-162",
+  "file": "install-prereq.sh",
+  "what": "any answer is a yes",
+  "old": "  case $pq_ans in y|Y|yes|Yes|YES) return 0 ;; esac",
+  "new": "  case $pq_ans in *) return 0 ;; esac",
+  "fails": [
+   "IT-M32"
+  ]
+ },
+ {
+  "id": "IMM-163",
+  "file": "install-prereq.sh",
+  "what": "the plan is not printed",
+  "old": "  prereq_plan_print \"install: this Mac is missing software the installer needs. THE PLAN (nothing has been changed yet):\"",
+  "new": "  : \"install: this Mac is missing software the installer needs. THE PLAN (nothing has been changed yet):\"",
+  "fails": [
+   "IT-M32",
+   "IT-M33"
+  ]
+ },
+ {
+  "id": "IMM-164",
+  "file": "install-prereq.sh",
+  "what": "no consent is asked",
+  "old": "  prereq_consent\n  pq_has brew && prereq_do_brew",
+  "new": "  pq_has brew && prereq_do_brew",
+  "fails": [
+   "IT-M32"
+  ]
+ },
+ {
+  "id": "IMM-165",
+  "file": "install-prereq.sh",
+  "what": "--yes is ignored (the question is always asked)",
+  "old": "  if [ \"${CORTEX_YES:-0}\" = 1 ]; then say \"install: --yes: the plan printed above is accepted",
+  "new": "  if false; then say \"install: --yes: the plan printed above is accepted",
+  "fails": [
+   "IT-M33",
+   "IT-M35"
+  ]
+ },
+ {
+  "id": "IMM-166",
+  "file": "install-prereq.sh",
+  "what": "a non-administrator is let through",
+  "old": "[ \"$PQ_ADMIN\" = 1 ] || stop \"$EX_PREREQ\" not_admin",
+  "new": "[ \"$PQ_ADMIN\" = 1 ] || : not_admin",
+  "fails": [
+   "IT-M36"
+  ]
+ },
+ {
+  "id": "IMM-167",
+  "file": "install-prereq.sh",
+  "what": "an administrator is also required to only START Docker Desktop",
+  "old": "  if pq_has brew || pq_has docker_install; then",
+  "new": "  if pq_has brew || pq_has docker_install || pq_has docker_start; then",
+  "fails": [
+   "IT-M36"
+  ]
+ },
+ {
+  "id": "IMM-168",
+  "file": "install-prereq.sh",
+  "what": "the processor is not checked",
+  "old": "    [ \"$pa_m\" = arm64 ] || stop \"$EX_PREREQ\" arch_unsupported",
+  "new": "    [ \"$pa_m\" = arm64 ] || : arch_unsupported",
+  "fails": [
+   "IT-M36"
+  ]
+ },
+ {
+  "id": "IMM-169",
+  "file": "install-prereq.sh",
+  "what": "sudo -v is not asked before Homebrew",
+  "old": "  pq_sudo \"Homebrew\"",
+  "new": "  : \"Homebrew\"",
+  "fails": [
+   "IT-M33",
+   "IT-M34"
+  ]
+ },
+ {
+  "id": "IMM-170",
+  "file": "install-prereq.sh",
+  "what": "a refused sudo is ignored",
+  "old": "  \"$MAC_SUDO\" -v || stop \"$EX_PREREQ\" sudo_failed \"$1\" \"sudo did not give administrator rights\"",
+  "new": "  \"$MAC_SUDO\" -v || :",
+  "fails": [
+   "IT-M34"
+  ]
+ },
+ {
+  "id": "IMM-171",
+  "file": "install-prereq.sh",
+  "what": "Homebrew's script is fetched without --proto =https",
+  "old": "-q --proto '=https' --tlsv1.2 -fsSL -o \"$PQ_TMP/brew-install.sh\"",
+  "new": "-q -fsSL -o \"$PQ_TMP/brew-install.sh\"",
+  "fails": [
+   "IT-M33"
+  ]
+ },
+ {
+  "id": "IMM-172",
+  "file": "install-prereq.sh",
+  "what": "Homebrew's script runs without NONINTERACTIVE=1",
+  "old": "TERM=\"${TERM:-dumb}\" LANG=\"${LANG:-C}\" NONINTERACTIVE=1 \\",
+  "new": "TERM=\"${TERM:-dumb}\" LANG=\"${LANG:-C}\" NONINTERACTIVE=0 \\",
+  "fails": [
+   "IT-M33"
+  ]
+ },
+ {
+  "id": "IMM-173",
+  "file": "install-prereq.sh",
+  "what": "Homebrew's script runs in the caller's whole environment",
+  "old": "  /usr/bin/env -i HOME=\"${HOME:-/nonexistent}\"",
+  "new": "  /usr/bin/env HOME=\"${HOME:-/nonexistent}\"",
+  "fails": [
+   "IT-M33"
+  ]
+ },
+ {
+  "id": "IMM-174",
+  "file": "install-prereq.sh",
+  "what": "a failing Homebrew script is ignored",
+  "old": "  [ \"$pq_rc\" -eq 0 ] || stop \"$EX_PREREQ\" brew_failed",
+  "new": "  [ \"$pq_rc\" -eq 0 ] || : brew_failed",
+  "fails": [
+   "IT-M34"
+  ]
+ },
+ {
+  "id": "IMM-175",
+  "file": "install-prereq.sh",
+  "what": "a missing brew after Homebrew's script is not noticed",
+  "old": "  [ -x \"$MAC_BREW_BIN\" ] || stop \"$EX_PREREQ\" brew_missing",
+  "new": "  [ -x \"$MAC_BREW_BIN\" ] || : brew_missing",
+  "fails": [
+   "IT-M34"
+  ]
+ },
+ {
+  "id": "IMM-176",
+  "file": "install-prereq.sh",
+  "what": "a failing brew install is ignored",
+  "old": "  [ \"$pq_rc\" -eq 0 ] || stop \"$EX_PREREQ\" formulae_failed",
+  "new": "  [ \"$pq_rc\" -eq 0 ] || : formulae_failed",
+  "fails": [
+   "IT-M34"
+  ]
+ },
+ {
+  "id": "IMM-177",
+  "file": "install-prereq.sh",
+  "what": "a GNU tool still missing after brew is not noticed",
+  "old": "gnu_find_tool \"$pk_t\" || stop \"$EX_PREREQ\" formulae_missing \"$pk_t\"",
+  "new": "gnu_find_tool \"$pk_t\" || : formulae_missing \"$pk_t\"",
+  "fails": [
+   "IT-M34"
+  ]
+ },
+ {
+  "id": "IMM-178",
+  "file": "install-prereq.sh",
+  "what": "python still missing after brew is not noticed",
+  "old": "py_present || stop \"$EX_PREREQ\" formulae_missing \"python3\"",
+  "new": "py_present || : formulae_missing \"python3\"",
+  "fails": [
+   "IT-M34"
+  ]
+ },
+ {
+  "id": "IMM-179",
+  "file": "install-prereq.sh",
+  "what": "brew analytics are not switched off for the run",
+  "old": "HOMEBREW_NO_ANALYTICS=1 \"$MAC_BREW_BIN\" install $PQ_FORMULAE",
+  "new": "\"$MAC_BREW_BIN\" install $PQ_FORMULAE",
+  "fails": [
+   "IT-M33"
+  ]
+ },
+ {
+  "id": "IMM-180",
+  "file": "install-prereq.sh",
+  "what": "a formula is listed twice",
+  "old": "case \" $PQ_FORMULAE \" in *\" $1 \"*) ;; *)",
+  "new": "case \" $PQ_FORMULAE \" in *\" $1 \"*) PQ_FORMULAE=\"$PQ_FORMULAE $1\" ;; *)",
+  "fails": [
+   "IT-M33"
+  ]
+ },
+ {
+  "id": "IMM-181",
+  "file": "install-prereq.sh",
+  "what": "python is never planned",
+  "old": "if [ \"${pq_need_python:-0}\" = 1 ] && ! py_present; then pq_formula_add python; fi",
+  "new": "if [ \"${pq_need_python:-0}\" = 1 ] && ! py_present; then :; fi",
+  "fails": [
+   "IT-M28",
+   "IT-M33"
+  ]
+ },
+ {
+  "id": "IMM-182",
+  "file": "install-prereq.sh",
+  "what": "Docker's install command gets --accept-license",
+  "old": "\"$MAC_SUDO\" \"$pq_app/Contents/MacOS/install\" \"--user=$pq_u\" ||",
+  "new": "\"$MAC_SUDO\" \"$pq_app/Contents/MacOS/install\" \"--user=$pq_u\" --accept-license ||",
+  "fails": [
+   "IT-M33",
+   "IT-M35"
+  ]
+ },
+ {
+  "id": "IMM-183",
+  "file": "install-prereq.sh",
+  "what": "the Team ID is not compared",
+  "old": "    [ \"$pq_team\" = \"$MAC_DOCKER_TEAM_ID\" ] || pq_why=",
+  "new": "    [ \"$pq_team\" = \"$MAC_DOCKER_TEAM_ID\" ] || : pq_why=",
+  "fails": [
+   "IT-M35"
+  ]
+ },
+ {
+  "id": "IMM-184",
+  "file": "install-prereq.sh",
+  "what": "codesign --verify is not judged",
+  "old": "|| pq_why=\"codesign --verify did not accept the app\"",
+  "new": "|| :",
+  "fails": [
+   "IT-M35"
+  ]
+ },
+ {
+  "id": "IMM-185",
+  "file": "install-prereq.sh",
+  "what": "spctl is not judged",
+  "old": "|| pq_why=\"spctl (Gatekeeper) did not accept the app\"",
+  "new": "|| :",
+  "fails": [
+   "IT-M35"
+  ]
+ },
+ {
+  "id": "IMM-186",
+  "file": "install-prereq.sh",
+  "what": "a failed signature check goes on to install",
+  "old": "prereq_docker_detach; pq_tmp_drop; stop \"$EX_PREREQ\" docker_signature \"$pq_why\"",
+  "new": "prereq_docker_detach; pq_tmp_drop; : docker_signature \"$pq_why\"",
+  "fails": [
+   "IT-M35"
+  ]
+ },
+ {
+  "id": "IMM-187",
+  "file": "install-prereq.sh",
+  "what": "a failed signature check leaves the image mounted",
+  "old": "if [ -n \"$pq_why\" ]; then prereq_docker_detach; pq_tmp_drop; stop",
+  "new": "if [ -n \"$pq_why\" ]; then pq_tmp_drop; stop",
+  "fails": [
+   "IT-M35"
+  ]
+ },
+ {
+  "id": "IMM-188",
+  "file": "install-prereq.sh",
+  "what": "the download directory is not removed",
+  "old": "rm -rf \"${PQ_TMP:?}\" || warn \"the private download directory $PQ_TMP could not be removed: remove it yourself\"; fi",
+  "new": "if :; then :; fi; fi",
+  "fails": [
+   "IT-M34",
+   "IT-M35"
+  ]
+ },
+ {
+  "id": "IMM-190",
+  "file": "install-prereq.sh",
+  "what": "a Docker that never answers does not stop the run with its own cause",
+  "old": "    [ \"$pd_left\" -gt 0 ] || stop \"$EX_PREREQ\" docker_start_timeout",
+  "new": "    [ \"$pd_left\" -gt 0 ] || break",
+  "fails": [
+   "IT-M35"
+  ]
+ },
+ {
+  "id": "IMM-191",
+  "file": "install-prereq.sh",
+  "what": "a failing open is ignored",
+  "old": "  \"$MAC_OPEN\" -a \"$MAC_DOCKER_APP\" || stop \"$EX_PREREQ\" docker_open_failed",
+  "new": "  \"$MAC_OPEN\" -a \"$MAC_DOCKER_APP\" || : docker_open_failed",
+  "fails": [
+   "IT-M35"
+  ]
+ },
+ {
+  "id": "IMM-192",
+  "file": "install-prereq.sh",
+  "what": "a failing Docker install command is ignored",
+  "old": "  [ \"$pq_rc\" -eq 0 ] || stop \"$EX_PREREQ\" docker_install_failed",
+  "new": "  [ \"$pq_rc\" -eq 0 ] || : docker_install_failed",
+  "fails": [
+   "IT-M35"
+  ]
+ },
+ {
+  "id": "IMM-193",
+  "file": "install-prereq.sh",
+  "what": "an installed Docker Desktop that is not answering is not started",
+  "old": "    if [ \"$pl_ans\" = 0 ]; then PQ_ITEMS=\"${PQ_ITEMS}${PQ_ITEMS:+ }docker_start\"",
+  "new": "    if [ \"$pl_ans\" = 0 ]; then :",
+  "fails": [
+   "IT-M35"
+  ]
+ },
+ {
+  "id": "IMM-194",
+  "file": "install-prereq.sh",
+  "what": "an installed Docker Desktop is looked for as if it were missing",
+  "old": "  if [ -d \"$MAC_DOCKER_APP\" ]; then\n    if [ \"$pl_ans\" = 0 ]; then",
+  "new": "  if false; then\n    if [ \"$pl_ans\" = 0 ]; then",
+  "fails": [
+   "IT-M35"
+  ]
+ },
+ {
+  "id": "IMM-195",
+  "file": "install-prereq.sh",
+  "what": "Homebrew is planned although no formula is needed",
+  "old": "  if [ -n \"$PQ_FORMULAE\" ]; then\n    [ -x \"$MAC_BREW_BIN\" ] || PQ_ITEMS=\"brew\"",
+  "new": "  if true; then\n    [ -x \"$MAC_BREW_BIN\" ] || PQ_ITEMS=\"brew\"",
+  "fails": [
+   "IT-M31"
+  ]
+ },
+ {
+  "id": "IMM-196",
+  "file": "install-prereq.sh",
+  "what": "the look after the installs is not done",
+  "old": "  prereq_look\n  prereq_engine_check\n  [ -z \"$PQ_ITEMS\" ] || stop \"$EX_PREREQ\" prereq_incomplete",
+  "new": "  prereq_engine_check\n  [ -z \"$PQ_ITEMS\" ] || stop \"$EX_PREREQ\" prereq_incomplete",
+  "fails": [
+   "IT-M33"
+  ]
+ },
+ {
+  "id": "IMM-197",
+  "file": "install-mac.sh",
+  "what": "the changes are not listed when the run stops",
+  "old": "if [ \"$eh_st\" -ne 0 ] && command -v prereq_changes_say",
+  "new": "if false && command -v prereq_changes_say",
+  "fails": [
+   "IT-M34",
+   "IT-M35"
+  ]
+ },
+ {
+  "id": "IMM-198",
+  "file": "install-mac.sh",
+  "what": "the changes are not listed at the end of a good run",
+  "old": "\n  if command -v prereq_changes_say >/dev/null 2>&1; then prereq_changes_say 1; fi",
+  "new": "\n  :",
+  "fails": [
+   "IT-M33"
+  ]
+ },
+ {
+  "id": "IMM-199",
+  "file": "install-mac.sh",
+  "what": "the lint runs only with a python3 on PATH (not the one the step installed)",
+  "old": "if [ -n \"$MAC_PYTHON\" ] || py_usable; then\n  render_lint=--lint",
+  "new": "if py_usable; then\n  render_lint=--lint",
+  "fails": [
+   "IT-M33"
+  ]
+ },
+ {
+  "id": "IMM-200",
+  "file": "install-mac.sh",
+  "what": "the lint's python3 is the one on PATH",
+  "old": "    render_path=\"$lint_made:$SAFE_PATH\"",
+  "new": "    render_path=$SAFE_PATH",
+  "fails": [
+   "IT-M33"
+  ]
+ },
+ {
+  "id": "IMM-201",
+  "file": "install-mac.sh",
+  "what": "Homebrew's python3 at the fixed place is not looked at",
+  "old": "  if [ -f \"$MAC_PY_BIN\" ] && [ -x \"$MAC_PY_BIN\" ]; then\n    gnu_trust_ok python3",
+  "new": "  if false; then\n    gnu_trust_ok python3",
+  "fails": [
+   "IT-M33",
+   "IT-M36"
+  ]
+ },
+ {
+  "id": "IMM-203",
+  "file": "install-mac.sh",
+  "what": "a python that does not say Python 3 is taken",
+  "old": "    if py_runs \"$MAC_PY_BIN\"; then MAC_PYTHON=$MAC_PY_BIN; return 0; fi",
+  "new": "    MAC_PYTHON=$MAC_PY_BIN; return 0",
+  "fails": [
+   "IT-M60"
+  ]
+ },
+ {
+  "id": "IMM-204",
+  "file": "install-mac.sh",
+  "what": "the prerequisite step never runs",
+  "old": "if [ \"$reissue\" -eq 0 ] && command -v prereq_step >/dev/null 2>&1; then",
+  "new": "if false; then",
+  "fails": [
+   "IT-M33"
+  ]
+ },
+ {
+  "id": "IMM-205",
+  "file": "install-mac.sh",
+  "what": "a reissue runs the prerequisite step too",
+  "old": "if [ \"$reissue\" -eq 0 ] && command -v prereq_step >/dev/null 2>&1; then",
+  "new": "if command -v prereq_step >/dev/null 2>&1; then",
+  "fails": [
+   "IT-M36"
+  ]
+ },
+ {
+  "id": "IMM-206",
+  "file": "install-mac.sh",
+  "what": "the seams are armed BEFORE the prerequisite step",
+  "old": "  prereq_step\n  pin_docker\n  if [ -n \"$PQ_SHORT\" ]",
+  "new": "  if command -v rel_fetch >/dev/null 2>&1; then gnu_seams_arm; fi\n  prereq_step\n  pin_docker\n  if [ -n \"$PQ_SHORT\" ]",
+  "fails": [
+   "IT-M33"
+  ]
+ },
+ {
+  "id": "IMM-207",
+  "file": "install-mac.sh",
+  "what": "--check prints no plan",
+  "old": "    if [ -n \"$PQ_ITEMS\" ]; then prereq_plan_print \"install: --check changes nothing.",
+  "new": "    if false; then prereq_plan_print \"install: --check changes nothing.",
+  "fails": [
+   "IT-M31"
+  ]
+ },
+ {
+  "id": "IMM-208",
+  "file": "install-mac.sh",
+  "what": "sudo's cached administrator credential is not dropped at the end",
+  "old": "  if command -v prereq_sudo_drop >/dev/null 2>&1; then prereq_sudo_drop || :; fi",
+  "new": "  :",
+  "fails": [
+   "IT-M33",
+   "IT-M35"
+  ]
+ },
+ {
+  "id": "IMM-210",
+  "file": "install-prereq.sh",
+  "what": "sudo's credential is never marked as used (a granted sudo is never dropped)",
+  "old": "  PQ_SUDO_USED=1   # BEFORE sudo -v (mike D176-MIKE-13): a TERM that arrives while sudo validates is handled after it returns, with the credential already cached: the exit handler must then drop it (sudo -k is harmless when nothing was cached)\n",
+  "new": "",
+  "fails": [
+   "IT-M33",
+   "IT-M61"
+  ]
+ },
+ {
+  "id": "IMM-211",
+  "file": "install-prereq.sh",
+  "what": "CORTEX_DOCKER_WAIT is not validated",
+  "old": "  valid_secs \"${CORTEX_DOCKER_WAIT:-300}\" || stop \"$EX_USAGE\" bad_number CORTEX_DOCKER_WAIT",
+  "new": "  : \"${CORTEX_DOCKER_WAIT:-300}\" || stop \"$EX_USAGE\" bad_number CORTEX_DOCKER_WAIT",
+  "fails": [
+   "IT-M36"
+  ]
+ },
+ {
+  "id": "IMM-212",
+  "file": "install-prereq.sh",
+  "what": "a pre-release or build suffix (-rc1, +dev) is accepted as the plain version",
+  "old": "    *) stop \"$EX_PREREQ\" compose_form \"$pl_cv\" \"the docker compose version has a suffix this installer does not recognise\" ;;\n  esac",
+  "new": "    *) : ;;\n  esac",
+  "fails": [
+   "IT-M01c"
+  ]
+ },
+ {
+  "id": "IMM-213",
+  "file": "install-prereq.sh",
+  "what": "-desktop. with no number or a non-number is accepted",
+  "old": "case ${pl_suf#-desktop.} in \"\"|*[!0123456789]*) stop \"$EX_PREREQ\" compose_form",
+  "new": "case ${pl_suf#-desktop.} in \"\"|*[!0123456789]*) : compose_form",
+  "fails": [
+   "IT-M01c"
+  ]
+ },
+ {
+  "id": "IMM-214",
+  "file": "install-prereq.sh",
+  "what": "the suffix is never looked at (it is taken as empty)",
+  "old": "  pl_suf=${pl_raw#\"$pl_cvn\"}",
+  "new": "  pl_suf=\"\"",
+  "fails": [
+   "IT-M01c"
+  ]
+ },
+ {
+  "id": "IMM-215",
+  "file": "install-prereq.sh",
+  "what": "Docker Desktop's own -desktop.N form is refused",
+  "old": "    -desktop.*) case ${pl_suf#-desktop.} in",
+  "new": "    -desktop.*) stop \"$EX_PREREQ\" compose_form \"$pl_cv\" \"x\"; case ${pl_suf#-desktop.} in",
+  "fails": [
+   "IT-M01c"
+  ]
+ },
+ {
+  "id": "IMM-216",
+  "file": "install-mac.sh",
+  "what": "the credential goes to the captured output (stdout) instead of the terminal device",
+  "old": "    printf '%s\\n' \"$stc_t\"",
+  "new": "    say \"$stc_t\"",
+  "fails": [
+   "IT-M42"
+  ]
+ },
+ {
+  "id": "IMM-217",
+  "file": "install-mac.sh",
+  "what": "the credential goes to standard error",
+  "old": "    printf '%s\\n' \"$stc_t\"",
+  "new": "    printf '%s\\n' \"$stc_t\" >&2",
+  "fails": [
+   "IT-M42"
+  ]
+ },
+ {
+  "id": "IMM-218",
+  "file": "install-mac.sh",
+  "what": "the sign-in puts the token on curl's command line",
+  "old": "sw_wb=$(printf 'header = \"Authorization: Bearer %s\"\\n' \"$sw_t\" | curl -q --silent --noproxy '*' --max-time 10 -K - -w",
+  "new": "sw_wb=$(curl -q --silent --noproxy '*' --max-time 10 -H \"Authorization: Bearer $sw_t\" -w",
+  "fails": [
+   "IT-M42"
+  ]
+ },
+ {
+  "id": "IMM-219",
+  "file": "install-mac.sh",
+  "what": "a valid marker is ignored: a second run shows the credential again",
+  "old": "  if [ \"$is_mark_rc\" -eq 0 ]; then is_why=shown",
+  "new": "  if false; then is_why=shown",
+  "fails": [
+   "IT-M43",
+   "IT-M44"
+  ]
+ },
+ {
+  "id": "IMM-220",
+  "file": "install-mac.sh",
+  "what": "--no-show-credentials is ignored",
+  "old": "  elif [ \"$show_cred\" -eq 0 ]; then",
+  "new": "  elif [ \"$show_cred\" -eq 9 ]; then",
+  "fails": [
+   "IT-M43"
+  ]
+ },
+ {
+  "id": "IMM-221",
+  "file": "install-mac.sh",
+  "what": "with no terminal the credential is still 'shown'",
+  "old": "  { [ -e \"$MAC_TTY\" ] && ( : >> \"$MAC_TTY\" ) 2>/dev/null; } || return 1",
+  "new": "  { ( : >> \"$MAC_TTY\" ) 2>/dev/null; } || return 1",
+  "fails": [
+   "IT-M43"
+  ]
+ },
+ {
+  "id": "IMM-223",
+  "file": "install-mac.sh",
+  "what": "the sign-in need not give a worker",
+  "old": "[ \"$sw_kind\" = worker ] && [ \"$sw_role\" = project_lead ]",
+  "new": "[ \"$sw_role\" = project_lead ]",
+  "fails": [
+   "IT-M41"
+  ]
+ },
+ {
+  "id": "IMM-224",
+  "file": "install-mac.sh",
+  "what": "a failing test does not fail the install",
+  "old": "    stop \"$EX_START\" summary_failed \"$is_bad\" \"Cortex is installed but NOT working: $is_bad\"",
+  "new": "    : \"$is_bad\"",
+  "fails": [
+   "IT-M41"
+  ]
+ },
+ {
+  "id": "IMM-225",
+  "file": "install-mac.sh",
+  "what": "the credential is shown although a test failed (the failing block is skipped)",
+  "old": "  if [ -n \"$is_bad\" ]; then   # a failing test",
+  "new": "  if false; then   # a failing test",
+  "fails": [
+   "IT-M41"
+  ]
+ },
+ {
+  "id": "IMM-226",
+  "file": "install-mac.sh",
+  "what": "a step that was not run is printed as ok",
+  "old": "else sum_set 2 skipped \"not part of this build\"; fi",
+  "new": "else sum_set 2 ok \"not part of this build\"; fi",
+  "fails": [
+   "IT-M40"
+  ]
+ },
+ {
+  "id": "IMM-227",
+  "file": "install-mac.sh",
+  "what": "the steps reached are printed AFTER the problem, or not at all",
+  "old": "die() { sum_stop_lines;",
+  "new": "die() { ",
+  "fails": [
+   "IT-M41"
+  ]
+ },
+ {
+  "id": "IMM-228",
+  "file": "install-mac.sh",
+  "what": "a summary line may be longer than 78 columns (the wrap threshold is 200)",
+  "old": "  if [ $((${#sl_l} + ${#sl_tail})) -le 78 ]; then",
+  "new": "  if [ $((${#sl_l} + ${#sl_tail})) -le 200 ]; then",
+  "fails": [
+   "IT-M40",
+   "IT-M65"
+  ]
+ },
+ {
+  "id": "IMM-229",
+  "file": "install-mac.sh",
+  "what": "the health route is not asked",
+  "old": "is_hc=$(curl -q --silent --noproxy '*' --max-time 10 -o /dev/null -w '%{http_code}' \"http://127.0.0.1:$port/v2/health/ready\" 2>/dev/null) || is_hc=000",
+  "new": "is_hc=200",
+  "fails": [
+   "IT-M41"
+  ]
+ },
+ {
+  "id": "IMM-230",
+  "file": "install-mac.sh",
+  "what": "a container that is not healthy is counted as healthy",
+  "old": "    if pq_inspect '{{.State.Status}} {{.State.Health.Status}}' \"$is_c\" && [ \"$PQ_OUTTXT\" = \"running healthy\" ]; then is_up=$((is_up + 1)); fi",
+  "new": "    is_up=$((is_up + 1))",
+  "fails": [
+   "IT-M41"
+  ]
+ },
+ {
+  "id": "IMM-231",
+  "file": "install-mac.sh",
+  "what": "a second run does not say 'already done'",
+  "old": "  sum_set 3 \"ok (already done)\" \"release ${inf_rel:-unknown} verified\"",
+  "new": "  sum_set 3 ok \"release ${inf_rel:-unknown} verified\"",
+  "fails": [
+   "IT-M43"
+  ]
+ },
+ {
+  "id": "IMM-232",
+  "file": "install-mac.sh",
+  "what": "the header says running although a test failed",
+  "old": "is installed but NOT working   \" \"$(sum_cap \"$is_plat\")\"",
+  "new": "is installed and running   \" \"$(sum_cap \"$is_plat\")\"",
+  "fails": [
+   "IT-M41"
+  ]
+ },
+ {
+  "id": "IMM-233",
+  "file": "install-mac.sh",
+  "what": "the credential block is not marked as a secret",
+  "old": "printf '   This is the lead'\"'\"'s sign-in token. It is a secret. Store it now:\\n'",
+  "new": "printf '   This is the lead'\"'\"'s sign-in token. Store it now:\\n'",
+  "fails": [
+   "IT-M42"
+  ]
+ },
+ {
+  "id": "IMM-234",
+  "file": "install-mac.sh",
+  "what": "the token is printed indented (SUM-10)",
+  "old": "    printf '%s\\n' \"$stc_t\"",
+  "new": "    printf '   %s\\n' \"$stc_t\"",
+  "fails": [
+   "IT-M44"
+  ]
+ },
+ {
+  "id": "IMM-235",
+  "file": "install-mac.sh",
+  "what": "the token is printed twice (SUM-10)",
+  "old": "    printf '%s\\n' \"$stc_t\"",
+  "new": "    printf '%s\\n%s\\n' \"$stc_t\" \"$stc_t\"",
+  "fails": [
+   "IT-M44"
+  ]
+ },
+ {
+  "id": "IMM-236",
+  "file": "install-mac.sh",
+  "what": "a 16-character fragment of the token is printed in the output (SUM-10)",
+  "old": "say \"   The file that holds it too ($(sum_mode \"$SUM_TOKEN_PATH\")) is named below, after this summary.\" ;;",
+  "new": "say \"   The file that holds it too ($(sum_mode \"$SUM_TOKEN_PATH\")) is named below, after this summary. ($(cut -c1-16 \"$is_tok\"))\" ;;",
+  "fails": [
+   "IT-M44",
+   "IT-M62"
+  ]
+ },
+ {
+  "id": "IMM-237",
+  "file": "install-mac.sh",
+  "what": "the marker is written to the wrong name (a later run shows the token again: SUM-11)",
+  "old": "if ln \"$smw_t\" \"$1.shown\" 2>/dev/null; then rm -f",
+  "new": "if ln \"$smw_t\" \"$1.shownX\" 2>/dev/null; then rm -f",
+  "fails": [
+   "IT-M43",
+   "IT-M44"
+  ]
+ },
+ {
+  "id": "IMM-238",
+  "file": "install-mac.sh",
+  "what": "the marker holds the token itself",
+  "old": "printf 'token_id=%s shown_at=%s\\n' \"$2\" \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\" > \"$smw_t\"",
+  "new": "printf 'token_id=%s shown_at=%s\\n' \"$(cat \"$1\")\" \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\" > \"$smw_t\"",
+  "fails": [
+   "IT-M44"
+  ]
+ },
+ {
+  "id": "IMM-239",
+  "file": "install-mac.sh",
+  "what": "of several token files the OLDEST is the active one, not the newest",
+  "old": "      case $sc_f in \"$home_dir/$lead.token\") sc_main=$sc_f ;; *) sc_list=\"$sc_f\n$sc_list\" ;; esac",
+  "new": "      case $sc_f in \"$home_dir/$lead.token\") sc_main=$sc_f ;; *) sc_list=\"$sc_list$sc_f\n\" ;; esac",
+  "fails": [
+   "IT-M48"
+  ]
+ },
+ {
+  "id": "IMM-240",
+  "file": "install-mac.sh",
+  "what": "a success line ('install: done.') is printed before the tests and the marker are judged (a failure follows a success line)",
+  "old": "  if [ -n \"$is_bad\" ]; then   # a failing test: the summary says so, NO success line, NO credential\n",
+  "new": "  say \"install: done.\"\n  if [ -n \"$is_bad\" ]; then   # a failing test: the summary says so, NO success line, NO credential\n",
+  "fails": [
+   "IT-M41",
+   "IT-M47"
+  ]
+ },
+ {
+  "id": "IMM-241",
+  "file": "install-mac.sh",
+  "what": "a reissued credential is not shown once",
+  "old": "    if sum_tty_credential \"$is_tok\"; then sum_token_pair \"Token file (@M):\"; else sum_token_pair \"Credential could not be shown. It is in this file (@M):\"; fi",
+  "new": "    :",
+  "fails": [
+   "IT-M44",
+   "IT-M62"
+  ]
+ },
+ {
+  "id": "IMM-242",
+  "file": "install-mac.sh",
+  "what": "the marker is not written before the credential is shown (no marker at all)",
+  "old": "    is_wr=0; sum_marker_write \"$is_tok\" \"$is_tid\" || is_wr=$?",
+  "new": "    is_wr=0",
+  "fails": [
+   "IT-M44",
+   "IT-M47"
+  ]
+ },
+ {
+  "id": "IMM-243",
+  "file": "install-mac.sh",
+  "what": "the credential is shown BEFORE the marker is written (an interruption between them shows it twice)",
+  "old": "    is_wr=0; sum_marker_write \"$is_tok\" \"$is_tid\" || is_wr=$?",
+  "new": "    sum_tty_credential \"$is_tok\" || :\n    is_wr=0; sum_marker_write \"$is_tok\" \"$is_tid\" || is_wr=$?",
+  "fails": [
+   "IT-M42",
+   "IT-M48"
+  ]
+ },
+ {
+  "id": "IMM-244",
+  "file": "install-mac.sh",
+  "what": "a credential write that fails to the terminal ends the install with a failure",
+  "old": "    if sum_tty_credential \"$is_tok\"; then sum_token_pair \"Token file (@M):\"; else sum_token_pair \"Credential could not be shown. It is in this file (@M):\"; fi",
+  "new": "    sum_tty_credential \"$is_tok\" || exit 1; sum_token_pair \"Token file (@M):\"",
+  "fails": [
+   "IT-M49",
+   "IT-M62"
+  ]
+ },
+ {
+  "id": "IMM-245",
+  "file": "install-mac.sh",
+  "what": "an existing marker that is not valid does not stop the run",
+  "old": "  [ \"$is_mark_rc\" -ne 1 ] || stop \"$EX_WORKER\" marker_bad \"$is_tok.shown\"",
+  "new": "  [ \"$is_mark_rc\" -ne 1 ] || : \"$is_tok.shown\"",
+  "fails": [
+   "IT-M47"
+  ]
+ },
+ {
+  "id": "IMM-246",
+  "file": "install-mac.sh",
+  "what": "the marker's mode is not checked",
+  "old": "[ \"$(mode_of \"$sms_m\")\" = 600 ]; } || return 1",
+  "new": "true; } || return 1",
+  "fails": [
+   "IT-M47"
+  ]
+ },
+ {
+  "id": "IMM-247",
+  "file": "install-mac.sh",
+  "what": "a marker that is a symbolic link is accepted",
+  "old": "{ [ -f \"$sms_m\" ] && [ ! -L \"$sms_m\" ] && [ -O \"$sms_m\" ]",
+  "new": "{ [ -f \"$sms_m\" ] && [ -O \"$sms_m\" ]",
+  "fails": [
+   "IT-M47"
+  ]
+ },
+ {
+  "id": "IMM-248",
+  "file": "install-mac.sh",
+  "what": "the marker's token id is not compared with this token's",
+  "old": "  [ -n \"${2:-}\" ] && [ \"${sms_l%% shown_at=*}\" = \"token_id=$2\" ] || return 1",
+  "new": "  [ -n \"${2:-}\" ] || return 1",
+  "fails": [
+   "IT-M47"
+  ]
+ },
+ {
+  "id": "IMM-249",
+  "file": "install-mac.sh",
+  "what": "a marker of more than one line is accepted",
+  "old": "  [ \"$(wc -l < \"$sms_m\" | tr -d ' ')\" = 1 ] || return 1",
+  "new": "  :",
+  "fails": [
+   "IT-M47"
+  ]
+ },
+ {
+  "id": "IMM-250",
+  "file": "install-mac.sh",
+  "what": "the marker's format is not checked",
+  "old": "  printf '%s\\n' \"$sms_l\" | grep -Eq '^token_id=[A-Za-z0-9._-]+ shown_at=[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$' || return 1",
+  "new": "  :",
+  "fails": [
+   "IT-M47"
+  ]
+ },
+ {
+  "id": "IMM-251",
+  "file": "install-mac.sh",
+  "what": "a terminal that cannot be opened is not noticed (no marker rule broken)",
+  "old": "  elif ! sum_tty_open; then is_why=noterm",
+  "new": "  elif false; then is_why=noterm",
+  "fails": [
+   "IT-M43"
+  ]
+ },
+ {
+  "id": "IMM-252",
+  "file": "install-mac.sh",
+  "what": "a marker that cannot be written does not stop the run",
+  "old": "      *) stop \"$EX_WORKER\" marker_write_failed \"$is_tok\" \"the record that the credential was shown could not be written next to $is_tok: the token was NOT shown\" ;;",
+  "new": "      *) : ;;",
+  "fails": [
+   "IT-M47"
+  ]
+ },
+ {
+  "id": "IMM-253",
+  "file": "install-mac.sh",
+  "what": "the sign-in is not bound to the project's id (a lead of another project passes)",
+  "old": "[ -n \"$is_pid\" ] && [ \"$sw_pid\" = \"$is_pid\" ]; then is_found=1",
+  "new": "true; then is_found=1",
+  "fails": [
+   "IT-M48"
+  ]
+ },
+ {
+  "id": "IMM-255",
+  "file": "install-mac.sh",
+  "what": "the project's id is not validated as an id",
+  "old": "if [ \"$(printf '%s\\n' \"$spi\" | grep -c .)\" = 1 ] && printf '%s\\n' \"$spi\" | grep -Eq ",
+  "new": "if [ \"$(printf '%s\\n' \"$spi\" | grep -c .)\" = 1 ] && printf '%s\\n' \"$spi\" | grep -Eq '.' && :; then printf '%s' \"$spi\"; elif printf '%s\\n' \"$spi\" | grep -Eq ",
+  "fails": [
+   "IT-M48"
+  ]
+ },
+ {
+  "id": "IMM-256",
+  "file": "install-mac.sh",
+  "what": "a run with no terminal writes a marker",
+  "old": "  elif [ \"$show_cred\" -eq 0 ]; then is_why=flag",
+  "new": "  elif [ \"$show_cred\" -eq 0 ]; then is_why=flag; sum_marker_write \"$is_tok\" \"$is_tid\"",
+  "fails": [
+   "IT-M43"
+  ]
+ },
+ {
+  "id": "IMM-257",
+  "file": "install-mac.sh",
+  "what": "a --reissue-token credential is shown without its own marker",
+  "old": "    is_wr=0; sum_marker_write \"$is_tok\" \"$is_tid\" || is_wr=$?",
+  "new": "    is_wr=0",
+  "fails": [
+   "IT-M44"
+  ]
+ },
+ {
+  "id": "IMM-300",
+  "file": "install-mac.sh",
+  "what": "a python3 on PATH is used without running it (mike 96235ee2: a broken executable counts as Python)",
+  "old": "  py_runs \"$pu_p\"\n}",
+  "new": "  return 0\n}",
+  "fails": [
+   "IT-M36"
+  ]
+ },
+ {
+  "id": "IMM-301",
+  "file": "install-mac.sh",
+  "what": "a python3 on PATH that says Python 2 (or anything starting Python) is accepted as Python 3",
+  "old": "  case $pr_v in \"Python 3.\"*) return 0 ;; esac\n  return 1\n}",
+  "new": "  case $pr_v in \"Python \"*) return 0 ;; esac\n  return 1\n}",
+  "fails": [
+   "IT-M36"
+  ]
+ },
+ {
+  "id": "IMM-302",
+  "file": "install-prereq.sh",
+  "what": "the look decides python is present from the NAME on PATH alone (the original finding)",
+  "old": "    ! py_runs \"$MAC_PY_BIN\" || return 0\n  fi\n  py_usable\n}",
+  "new": "    return 0\n  fi\n  command -v python3 >/dev/null 2>&1\n}",
+  "fails": [
+   "IT-M36"
+  ]
+ },
+ {
+  "id": "IMM-303",
+  "file": "install-mac.sh",
+  "what": "the early read-only refusals are not run before the prerequisite step",
+  "old": "  early_refusals   # (mike D176-MIKE-01) every read-only refusal that needs no missing tool, BEFORE anything can be installed\n",
+  "new": "",
+  "fails": [
+   "IT-M50"
+  ]
+ },
+ {
+  "id": "IMM-304",
+  "file": "install-mac.sh",
+  "what": "the early refusals skip the release comparison",
+  "old": "home_parent_check; refuse_release_differs;",
+  "new": "home_parent_check;",
+  "fails": [
+   "IT-M50"
+  ]
+ },
+ {
+  "id": "IMM-305",
+  "file": "install-mac.sh",
+  "what": "the early refusals skip the unreadable stack.env refusal",
+  "old": "refuse_stack_env_bad; refuse_port_differs; }",
+  "new": "refuse_port_differs; }",
+  "fails": [
+   "IT-M50"
+  ]
+ },
+ {
+  "id": "IMM-306",
+  "file": "install-mac.sh",
+  "what": "the early refusals skip the port refusal",
+  "old": "; refuse_port_differs; }",
+  "new": "; }",
+  "fails": [
+   "IT-M50"
+  ]
+ },
+ {
+  "id": "IMM-307",
+  "file": "install-mac.sh",
+  "what": "the installed release is never proven before the plan",
+  "old": "    proof_installed   # the installed release is proven BEFORE the plan, when the tools for it are already there",
+  "new": "    :",
+  "fails": [
+   "IT-M50"
+  ]
+ },
+ {
+  "id": "IMM-308",
+  "file": "install-mac.sh",
+  "what": "a failure after changes still says nothing was changed",
+  "old": "if [ -n \"$PQ_CHANGES$PQ_PENDING\" ]; then printf 'this run had already changed",
+  "new": "if false; then printf 'this run had already changed",
+  "fails": [
+   "IT-M50"
+  ]
+ },
+ {
+  "id": "IMM-309",
+  "file": "install-mac.sh",
+  "what": "a home that is a regular file is not refused by the early check",
+  "old": "  [ ! -e \"$home_dir\" ] || [ -d \"$home_dir\" ] || stop \"$EX_MACHINE\" home_not_real \"$home_dir\" \"$home_dir exists and is not a directory\"",
+  "new": "  :",
+  "fails": [
+   "IT-M50"
+  ]
+ },
+ {
+  "id": "IMM-310",
+  "file": "install-mac.sh",
+  "what": "a home under a file or a directory you cannot write in is not refused early",
+  "old": "{ [ -d \"$hc_p\" ] && [ -w \"$hc_p\" ]; } || stop \"$EX_MACHINE\" home_not_real",
+  "new": "{ true; } || stop \"$EX_MACHINE\" home_not_real",
+  "fails": [
+   "IT-M50"
+  ]
+ },
+ {
+  "id": "IMM-311",
+  "file": "install-mac.sh",
+  "what": "the parent of the home is not checked early",
+  "old": "; home_parent_check; refuse_release_differs;",
+  "new": "; refuse_release_differs;",
+  "fails": [
+   "IT-M50"
+  ]
+ },
+ {
+  "id": "IMM-312",
+  "file": "install-prereq.sh",
+  "what": "Homebrew's script is not recorded as a possible change before it runs",
+  "old": "  pq_begin \"Homebrew's installer script was started: it may have created $MAC_BREW_PREFIX and files under /etc/paths.d and may have installed Apple's Command Line Tools\"",
+  "new": "  :",
+  "fails": [
+   "IT-M34"
+  ]
+ },
+ {
+  "id": "IMM-313",
+  "file": "install-prereq.sh",
+  "what": "brew install is not recorded as a possible change before it runs",
+  "old": "  pq_begin \"brew install $PQ_FORMULAE was started: some of them may have been installed under $MAC_BREW_PREFIX\"",
+  "new": "  :",
+  "fails": [
+   "IT-M51"
+  ]
+ },
+ {
+  "id": "IMM-314",
+  "file": "install-prereq.sh",
+  "what": "a brew that ended well is not recorded as done",
+  "old": "  pq_end \"installed with Homebrew: $PQ_FORMULAE\"",
+  "new": "  :",
+  "fails": [
+   "IT-M51"
+  ]
+ },
+ {
+  "id": "IMM-315",
+  "file": "install-prereq.sh",
+  "what": "Docker's install command is not recorded as a possible change before it runs",
+  "old": "  pq_begin \"Docker's install command was started: it may have created $MAC_DOCKER_APP, Docker's links and its privileged helper\"",
+  "new": "  :",
+  "fails": [
+   "IT-M51"
+  ]
+ },
+ {
+  "id": "IMM-316",
+  "file": "install-prereq.sh",
+  "what": "starting Docker Desktop is not recorded as a possible change before it runs",
+  "old": "  pq_begin \"Docker Desktop was launched with open -a: it may be running now\"",
+  "new": "  :",
+  "fails": [
+   "IT-M51"
+  ]
+ },
+ {
+  "id": "IMM-317",
+  "file": "install-prereq.sh",
+  "what": "the exit report ignores a possible change when nothing else changed",
+  "old": "  [ -n \"$PQ_CHANGES$PQ_PENDING\" ] && [ \"$PQ_CHANGES_SAID\" != 1 ] || return 0",
+  "new": "  [ -n \"$PQ_CHANGES\" ] && [ \"$PQ_CHANGES_SAID\" != 1 ] || return 0",
+  "fails": [
+   "IT-M51"
+  ]
+ },
+ {
+  "id": "IMM-318",
+  "file": "install-prereq.sh",
+  "what": "a possible change is never printed",
+  "old": "  if [ -n \"$PQ_PENDING\" ]; then   # started and not known to have finished",
+  "new": "  if false; then   # started and not known to have finished",
+  "fails": [
+   "IT-M51"
+  ]
+ },
+ {
+  "id": "IMM-319",
+  "file": "install-prereq.sh",
+  "what": "a change that finished stays reported as possible",
+  "old": "pq_end() { pq_changed \"$1\" \"${2:-}\"; PQ_PENDING=\"\"; }",
+  "new": "pq_end() { pq_changed \"$1\" \"${2:-}\"; }",
+  "fails": [
+   "IT-M51"
+  ]
+ },
+ {
+  "id": "IMM-320",
+  "file": "install-mac.sh",
+  "what": "the exit handler does not clean up what the prerequisite step holds",
+  "old": "  if command -v prereq_cleanup >/dev/null 2>&1; then prereq_cleanup || :; fi",
+  "new": "  :",
+  "fails": [
+   "IT-M52"
+  ]
+ },
+ {
+  "id": "IMM-321",
+  "file": "install-mac.sh",
+  "what": "the cleanup runs after sudo's credential is dropped",
+  "old": "  if command -v prereq_cleanup >/dev/null 2>&1; then prereq_cleanup || :; fi   # the disk image this run attached and its private download directory, BEFORE sudo's credential is dropped (the eject needs it): every end, trapped signals too\n  if command -v prereq_sudo_drop >/dev/null 2>&1; then prereq_sudo_drop || :; fi",
+  "new": "  if command -v prereq_sudo_drop >/dev/null 2>&1; then prereq_sudo_drop || :; fi\n  if command -v prereq_cleanup >/dev/null 2>&1; then prereq_cleanup || :; fi",
+  "fails": [
+   "IT-M52"
+  ]
+ },
+ {
+  "id": "IMM-322",
+  "file": "install-prereq.sh",
+  "what": "the disk image this run attached is not marked as held",
+  "old": "  PQ_ATTACHED=1   # BEFORE the attach",
+  "new": "  :   # BEFORE the attach",
+  "fails": [
+   "IT-M52"
+  ]
+ },
+ {
+  "id": "IMM-323",
+  "file": "install-prereq.sh",
+  "what": "the cleanup does not remove the private download directory",
+  "old": "  if [ \"$PQ_ATTACHED\" = 1 ] && [ -n \"$PQ_VOLDIR\" ]; then prereq_docker_detach; fi   # (a failed eject keeps PQ_ATTACHED: this is its second try; PQ_KEEP then keeps the folder)\n  pq_tmp_drop",
+  "new": "  if [ \"$PQ_ATTACHED\" = 1 ] && [ -n \"$PQ_VOLDIR\" ]; then prereq_docker_detach; fi   # (a failed eject keeps PQ_ATTACHED: this is its second try; PQ_KEEP then keeps the folder)\n  :",
+  "fails": [
+   "IT-M52"
+  ]
+ },
+ {
+  "id": "IMM-324",
+  "file": "install-prereq.sh",
+  "what": "the cleanup does not eject the disk image",
+  "old": "  if [ \"$PQ_ATTACHED\" = 1 ] && [ -n \"$PQ_VOLDIR\" ]; then prereq_docker_detach; fi",
+  "new": "  :",
+  "fails": [
+   "IT-M52"
+  ]
+ },
+ {
+  "id": "IMM-327",
+  "file": "install-prereq.sh",
+  "what": "the wait's docker info is not bounded",
+  "old": "      if pq_bounded \"$pd_b\" \"$DOCKER_BIN\" info; then break; fi",
+  "new": "      if \"$DOCKER_BIN\" info >/dev/null 2>&1; then break; fi",
+  "fails": [
+   "IT-M53"
+  ]
+ },
+ {
+  "id": "IMM-328",
+  "file": "install-prereq.sh",
+  "what": "a poll longer than the time left overshoots the wait",
+  "old": "    pd_s=$pd_poll; [ \"$pd_s\" -le \"$pd_left\" ] || pd_s=$pd_left",
+  "new": "    pd_s=$pd_poll",
+  "fails": [
+   "IT-M53"
+  ]
+ },
+ {
+  "id": "IMM-329",
+  "file": "install-prereq.sh",
+  "what": "a probe is not limited by the time left",
+  "old": "      pd_b=${CORTEX_DOCKER_PROBE:-15}; [ \"$pd_b\" -le \"$pd_left\" ] || pd_b=$pd_left; [ \"$pd_b\" -ge 1 ] || pd_b=1",
+  "new": "      pd_b=${CORTEX_DOCKER_PROBE:-15}",
+  "fails": [
+   "IT-M53"
+  ]
+ },
+ {
+  "id": "IMM-330",
+  "file": "install-mac.sh",
+  "what": "a stalled program is not stopped by the bound",
+  "old": "      kill -TERM \"$pb_p\" 2>/dev/null || :\n      sleep 1\n      kill -KILL \"$pb_p\" 2>/dev/null || :\n      wait \"$pb_p\" 2>/dev/null || :\n      PQ_PROBE_PID=\"\"\n      return 124",
+  "new": "      wait \"$pb_p\" 2>/dev/null || :\n      PQ_PROBE_PID=\"\"\n      return 124",
+  "fails": [
+   "IT-M53",
+   "IT-M58"
+  ]
+ },
+ {
+  "id": "IMM-331",
+  "file": "install-mac.sh",
+  "what": "a probe that timed out counts as answered",
+  "old": "      return 124",
+  "new": "      return 0",
+  "fails": [
+   "IT-M53"
+  ]
+ },
+ {
+  "id": "IMM-332",
+  "file": "install-mac.sh",
+  "what": "CORTEX_DOCKER_PROBE is not validated",
+  "old": "{ valid_secs \"${CORTEX_DOCKER_PROBE:-15}\" && [ \"${CORTEX_DOCKER_PROBE:-15}\" != 0 ]; } || stop",
+  "new": "{ true; } || stop",
+  "fails": [
+   "IT-M53"
+  ]
+ },
+ {
+  "id": "IMM-333",
+  "file": "install-mac.sh",
+  "what": "CORTEX_DOCKER_PROBE may be zero",
+  "old": "valid_secs \"${CORTEX_DOCKER_PROBE:-15}\" && [ \"${CORTEX_DOCKER_PROBE:-15}\" != 0 ]; } || stop",
+  "new": "valid_secs \"${CORTEX_DOCKER_PROBE:-15}\"; } || stop",
+  "fails": [
+   "IT-M53"
+  ]
+ },
+ {
+  "id": "IMM-334",
+  "file": "install-mac.sh",
+  "what": "the port refusal's docker probe is not bounded",
+  "old": "pq_out \"${CORTEX_DOCKER_PROBE:-15}\" \"$DOCKER_BIN\" port cv2-s5-server 8601/tcp; then",
+  "new": "{ PQ_OUTTXT=$(\"$DOCKER_BIN\" port cv2-s5-server 8601/tcp 2>/dev/null); }; then",
+  "fails": [
+   "IT-M58"
+  ]
+ },
+ {
+  "id": "IMM-335",
+  "file": "install-prereq.sh",
+  "what": "another Docker engine that answers is not refused",
+  "old": "    PQ_OTHER_ENGINE=1   # a Docker engine answers",
+  "new": "    PQ_OTHER_ENGINE=0   # a Docker engine answers",
+  "fails": [
+   "IT-M54"
+  ]
+ },
+ {
+  "id": "IMM-336",
+  "file": "install-prereq.sh",
+  "what": "no Docker.app is not planned for install when a stale docker program is there",
+  "old": "    PQ_ITEMS=\"${PQ_ITEMS}${PQ_ITEMS:+ }docker_install docker_start\"   # no app",
+  "new": "    :   # no app",
+  "fails": [
+   "IT-M54"
+  ]
+ },
+ {
+  "id": "IMM-337",
+  "file": "install-prereq.sh",
+  "what": "the other-engine refusal does not stop",
+  "old": "prereq_engine_check() { [ \"$PQ_OTHER_ENGINE\" != 1 ] || stop",
+  "new": "prereq_engine_check() { [ \"$PQ_OTHER_ENGINE\" != 1 ] || :",
+  "fails": [
+   "IT-M54"
+  ]
+ },
+ {
+  "id": "IMM-338",
+  "file": "install-prereq.sh",
+  "what": "the other-engine refusal is not made in the normal run",
+  "old": "  prereq_look\n  prereq_engine_check\n  if [ \"$(uname -s)\" = Darwin ]; then",
+  "new": "  prereq_look\n  if [ \"$(uname -s)\" = Darwin ]; then",
+  "fails": [
+   "IT-M54"
+  ]
+ },
+ {
+  "id": "IMM-339",
+  "file": "install-mac.sh",
+  "what": "--check does not refuse another engine before its plan",
+  "old": "    if command -v prereq_engine_check >/dev/null 2>&1; then prereq_engine_check; fi   # ... then another Docker engine, BEFORE any plan is printed (mike D176-MIKE-11)",
+  "new": "    :   # ... then another Docker engine, BEFORE any plan is printed (mike D176-MIKE-11)",
+  "fails": [
+   "IT-M59"
+  ]
+ },
+ {
+  "id": "IMM-340",
+  "file": "install-prereq.sh",
+  "what": "the include has an indented top-level statement (IT-M37 by shell trace)",
+  "old": "pq_formula_add() {",
+  "new": "  PQ_X37=1\npq_formula_add() {",
+  "fails": [
+   "IT-M37"
+  ]
+ },
+ {
+  "id": "IMM-341",
+  "file": "install-prereq.sh",
+  "what": "Docker's disk image is fetched over http",
+  "old": "MAC_DOCKER_DMG_URL=https://desktop.docker.com/mac/main/arm64/Docker.dmg",
+  "new": "MAC_DOCKER_DMG_URL=http://desktop.docker.com/mac/main/arm64/Docker.dmg",
+  "fails": [
+   "IT-M33"
+  ]
+ },
+ {
+  "id": "IMM-342",
+  "file": "install-prereq.sh",
+  "what": "Docker's download does not insist on https (--proto)",
+  "old": "\"$MAC_CURL\" -q --proto '=https' --tlsv1.2 -fL -# -o \"$PQ_TMP/Docker.dmg\"",
+  "new": "\"$MAC_CURL\" -q --tlsv1.2 -fL -# -o \"$PQ_TMP/Docker.dmg\"",
+  "fails": [
+   "IT-M33"
+  ]
+ },
+ {
+  "id": "IMM-343",
+  "file": "install-prereq.sh",
+  "what": "Docker's download does not insist on TLS 1.2",
+  "old": "\"$MAC_CURL\" -q --proto '=https' --tlsv1.2 -fL -# -o \"$PQ_TMP/Docker.dmg\"",
+  "new": "\"$MAC_CURL\" -q --proto '=https' -fL -# -o \"$PQ_TMP/Docker.dmg\"",
+  "fails": [
+   "IT-M33"
+  ]
+ },
+ {
+  "id": "IMM-344",
+  "file": "install-prereq.sh",
+  "what": "Homebrew's script download does not insist on https (--proto)",
+  "old": "\"$MAC_CURL\" -q --proto '=https' --tlsv1.2 -fsSL -o \"$PQ_TMP/brew-install.sh\"",
+  "new": "\"$MAC_CURL\" -q --tlsv1.2 -fsSL -o \"$PQ_TMP/brew-install.sh\"",
+  "fails": [
+   "IT-M33"
+  ]
+ },
+ {
+  "id": "IMM-346",
+  "file": "install-prereq.sh",
+  "what": "the machine look's docker info runs without a bound",
+  "old": "pq_out \"${CORTEX_DOCKER_PROBE:-15}\" \"$DOCKER_BIN\" info || stop \"$EX_PREREQ\" docker_down \"\" \"Docker Desktop is not running\"",
+  "new": "PQ_OUTTXT=$(\"$DOCKER_BIN\" info 2>/dev/null) || stop \"$EX_PREREQ\" docker_down \"\" \"Docker Desktop is not running\"",
+  "fails": [
+   "IT-M58"
+  ]
+ },
+ {
+  "id": "IMM-347",
+  "file": "install-prereq.sh",
+  "what": "the machine look's docker compose version runs without a bound",
+  "old": "pq_out \"${CORTEX_DOCKER_PROBE:-15}\" \"$DOCKER_BIN\" compose version || stop \"$EX_PREREQ\" compose_missing \"\" \"docker compose is not available\"",
+  "new": "PQ_OUTTXT=$(\"$DOCKER_BIN\" compose version 2>/dev/null) || stop \"$EX_PREREQ\" compose_missing \"\" \"docker compose is not available\"",
+  "fails": [
+   "IT-M58"
+  ]
+ },
+ {
+  "id": "IMM-348",
+  "file": "install-mac.sh",
+  "what": "the exit handler does not end a probe that is still running",
+  "old": "  pq_probe_kill || :   # a probe that is still running",
+  "new": "  :   # a probe that is still running",
+  "fails": [
+   "IT-M58"
+  ]
+ },
+ {
+  "id": "IMM-349",
+  "file": "install-mac.sh",
+  "what": "the probe's process id is not registered for the exit handler",
+  "old": "  PQ_PROBE_PID=$pb_p\n",
+  "new": "  :\n",
+  "fails": [
+   "IT-M58"
+  ]
+ },
+ {
+  "id": "IMM-350",
+  "file": "install-mac.sh",
+  "what": "the answer file of a probe is not removed by the exit handler",
+  "old": "  if [ -n \"$PQ_PROBE_FILE\" ]; then rm -f -- \"$PQ_PROBE_FILE\" 2>/dev/null || :; PQ_PROBE_FILE=\"\"; fi",
+  "new": "  PQ_PROBE_FILE=\"\"",
+  "fails": [
+   "IT-M58"
+  ]
+ },
+ {
+  "id": "IMM-351",
+  "file": "install-prereq.sh",
+  "what": "the engine that answers is taken for Docker Desktop whenever the app is there",
+  "old": "if pq_is_desktop \"$PQ_OUTTXT\"; then pl_desk=1; fi; fi",
+  "new": "pl_desk=1; fi",
+  "fails": [
+   "IT-M59"
+  ]
+ },
+ {
+  "id": "IMM-352",
+  "file": "install-prereq.sh",
+  "what": "pq_is_desktop accepts every engine",
+  "old": "  [ \"$pd_r\" = y ]\n}",
+  "new": "  return 0\n}",
+  "fails": [
+   "IT-M59"
+  ]
+ },
+ {
+  "id": "IMM-353",
+  "file": "install-prereq.sh",
+  "what": "the engine that answers after Docker Desktop was started is not checked (mike: NOT equivalent: a finished install is accepted before machine_look)",
+  "old": "  prereq_look\n  prereq_engine_check\n  [ -z \"$PQ_ITEMS\" ] || stop \"$EX_PREREQ\" prereq_incomplete",
+  "new": "  prereq_look\n  [ -z \"$PQ_ITEMS\" ] || stop \"$EX_PREREQ\" prereq_incomplete",
+  "fails": [
+   "IT-M59"
+  ]
+ },
+ {
+  "id": "IMM-354",
+  "file": "install-mac.sh",
+  "what": "--check prints the plan before it refuses another engine",
+  "old": "    if command -v prereq_engine_check >/dev/null 2>&1; then prereq_engine_check; fi   # ... then another Docker engine, BEFORE any plan is printed (mike D176-MIKE-11)",
+  "new": "    :   # ... then another Docker engine, BEFORE any plan is printed (mike D176-MIKE-11)",
+  "fails": [
+   "IT-M59"
+  ]
+ },
+ {
+  "id": "IMM-355",
+  "file": "install-mac.sh",
+  "what": "a python3 that prints Python 3 and exits non-zero is accepted",
+  "old": "  pr_v=$(\"$1\" --version 2>&1) || return 1",
+  "new": "  pr_v=$(\"$1\" --version 2>&1) || :",
+  "fails": [
+   "IT-M60"
+  ]
+ },
+ {
+  "id": "IMM-356",
+  "file": "install-prereq.sh",
+  "what": "a fixed-place python3 counts as present without being run",
+  "old": "    ! py_runs \"$MAC_PY_BIN\" || return 0",
+  "new": "    return 0",
+  "fails": [
+   "IT-M60"
+  ]
+ },
+ {
+  "id": "IMM-357",
+  "file": "install-prereq.sh",
+  "what": "the disk image is marked as this run's only after the attach returns",
+  "old": "  PQ_ATTACHED=1   # BEFORE the attach",
+  "new": "  :   # BEFORE the attach",
+  "fails": [
+   "IT-M61"
+  ]
+ },
+ {
+  "id": "IMM-358",
+  "file": "install-prereq.sh",
+  "what": "a removal that fails ends the exit handler",
+  "old": "rm -rf \"${PQ_TMP:?}\" || warn \"the private download directory $PQ_TMP could not be removed: remove it yourself\"; fi",
+  "new": "rm -rf \"${PQ_TMP:?}\"; fi",
+  "fails": [
+   "IT-M61"
+  ]
+ },
+ {
+  "id": "IMM-359",
+  "file": "install-mac.sh",
+  "what": "--check arms no EXIT trap before its first probe (an interrupted probe is orphaned, its answer file left)",
+  "old": "  trap 'ce_st=$? EH_ON=1; check_exit' EXIT   # (cox W1-303h) the mark is the FIRST simple command of the action",
+  "new": "  :",
+  "fails": [
+   "IT-M58"
+  ]
+ },
+ {
+  "id": "IMM-360",
+  "file": "install-mac.sh",
+  "what": "the --check exit handler does not end the probe it was waiting for",
+  "old": "    pq_probe_kill || :   # the probe it was waiting for is ended (TERM, a second, KILL) and its answer file removed, a second signal during that only RECORDED",
+  "new": "    :",
+  "fails": [
+   "IT-M58"
+  ]
+ },
+ {
+  "id": "IMM-363",
+  "file": "install-prereq.sh",
+  "what": "the image is attached without a mount point of its own (the system chooses /Volumes/Docker or a numbered name)",
+  "old": "attach -mountpoint \"$PQ_VOLDIR\" \"$PQ_TMP/Docker.dmg\"",
+  "new": "attach \"$PQ_TMP/Docker.dmg\"",
+  "fails": [
+   "IT-M35"
+  ]
+ },
+ {
+  "id": "IMM-364",
+  "file": "install-prereq.sh",
+  "what": "the eject names the shared volume name instead of this run's own directory (another process's volume named Docker is ejected)",
+  "old": "  if \"$MAC_SUDO\" \"$MAC_HDIUTIL\" detach \"$PQ_VOLDIR\" >/dev/null 2>&1; then PQ_ATTACHED=0; PQ_KEEP=0; return 0; fi",
+  "new": "  if \"$MAC_SUDO\" \"$MAC_HDIUTIL\" detach \"${PQ_VOL:-/Volumes/Docker}\" >/dev/null 2>&1; then PQ_ATTACHED=0; PQ_KEEP=0; return 0; fi",
+  "fails": [
+   "IT-M35",
+   "IT-M61"
+  ]
+ },
+ {
+  "id": "IMM-365",
+  "file": "install-prereq.sh",
+  "what": "a failed attach does not eject this run's own directory (a half-mounted image would stay)",
+  "old": "attach -mountpoint \"$PQ_VOLDIR\" \"$PQ_TMP/Docker.dmg\" || { prereq_docker_detach; pq_tmp_drop;",
+  "new": "attach -mountpoint \"$PQ_VOLDIR\" \"$PQ_TMP/Docker.dmg\" || { pq_tmp_drop;",
+  "fails": [
+   "IT-M61"
+  ]
+ },
+ {
+  "id": "IMM-366",
+  "file": "install-prereq.sh",
+  "what": "the eject of a mounted image that cannot be ejected is not said",
+  "old": "  if [ \"$PQ_KEEP\" != 1 ]; then PQ_KEEP=1; warn \"the disk image is still mounted at $PQ_VOLDIR and the folder $PQ_TMP that holds it is left in place: eject it yourself (Finder or diskutil eject), then remove $PQ_TMP\"; fi",
+  "new": "  if [ \"$PQ_KEEP\" != 1 ]; then PQ_KEEP=1; :; fi",
+  "fails": [
+   "IT-M61"
+  ]
+ },
+ {
+  "id": "IMM-367",
+  "file": "install-prereq.sh",
+  "what": "sudo's credential is marked as used only AFTER sudo -v returns (a signal handled when it returns skips sudo -k)",
+  "old": "  PQ_SUDO_USED=1   # BEFORE sudo -v (mike D176-MIKE-13): a TERM that arrives while sudo validates is handled after it returns, with the credential already cached: the exit handler must then drop it (sudo -k is harmless when nothing was cached)\n  \"$MAC_SUDO\" -v || stop \"$EX_PREREQ\" sudo_failed \"$1\" \"sudo did not give administrator rights\"\n",
+  "new": "  \"$MAC_SUDO\" -v || stop \"$EX_PREREQ\" sudo_failed \"$1\" \"sudo did not give administrator rights\"\n  PQ_SUDO_USED=1\n",
+  "fails": [
+   "IT-M61"
+  ]
+ },
+ {
+  "id": "IMM-370",
+  "file": "install-prereq.sh",
+  "what": "the unsafe place for the downloads is not refused at the plan (only at the directory's making, after sudo)",
+  "old": "    pq_tmp_check   # (mike D176-MIKE-14) BEFORE sudo, the plan and anything else",
+  "new": "    :   # (mike D176-MIKE-14) BEFORE sudo, the plan and anything else",
+  "fails": [
+   "IT-M68"
+  ]
+ },
+ {
+  "id": "IMM-372",
+  "file": "install-prereq.sh",
+  "what": "a place that others can write is taken for safe (no group or other write check)",
+  "old": "    [ \"$pt_open\" -eq 0 ] || [ \"$pt_sticky\" -eq 1 ] || return 1",
+  "new": "    :",
+  "fails": [
+   "IT-M68"
+  ]
+ },
+ {
+  "id": "IMM-373",
+  "file": "install-prereq.sh",
+  "what": "only the place itself is checked, not the directories above it",
+  "old": "    [ \"$pt_p\" != / ] || return 0\n    pt_p=${pt_p%/*}; [ -n \"$pt_p\" ] || pt_p=/",
+  "new": "    return 0",
+  "fails": [
+   "IT-M68"
+  ]
+ },
+ {
+  "id": "IMM-374",
+  "file": "install-prereq.sh",
+  "what": "a link is not resolved before the place is judged",
+  "old": "pt_p=$(cd -- \"$1\" 2>/dev/null && pwd -P) || return 1",
+  "new": "pt_p=$(cd -- \"$1\" 2>/dev/null && pwd) || return 1",
+  "fails": [
+   "IT-M68"
+  ]
+ },
+ {
+  "id": "IMM-376",
+  "file": "install-prereq.sh",
+  "what": "a failed eject clears the tracking and discards the warning (the old behaviour: the folder is then removed)",
+  "old": "  PQ_ATTACHED=1\n  if [ \"$PQ_KEEP\" != 1 ]; then PQ_KEEP=1; warn",
+  "new": "  PQ_ATTACHED=0\n  if false; then PQ_KEEP=1; warn",
+  "fails": [
+   "IT-M61"
+  ]
+ },
+ {
+  "id": "IMM-377",
+  "file": "install-prereq.sh",
+  "what": "the cleanup removes the folder although the image is still mounted",
+  "old": "pq_tmp_drop() { if [ \"$PQ_KEEP\" = 1 ]; then PQ_VOLDIR=\"\"; PQ_TMP=\"\"; return 0; fi",
+  "new": "pq_tmp_drop() { if false; then PQ_VOLDIR=\"\"; PQ_TMP=\"\"; return 0; fi",
+  "fails": [
+   "IT-M61"
+  ]
+ },
+ {
+  "id": "IMM-378",
+  "file": "install-prereq.sh",
+  "what": "the still-mounted warning and the keeping depend on Docker.app being in the image",
+  "old": "  if [ -z \"$(ls -A \"$PQ_VOLDIR\" 2>/dev/null)\" ]; then PQ_ATTACHED=0; return 0; fi",
+  "new": "  if [ ! -e \"$PQ_VOLDIR/Docker.app\" ]; then PQ_ATTACHED=0; return 0; fi",
+  "fails": [
+   "IT-M61"
+  ]
+ },
+ {
+  "id": "IMM-381",
+  "file": "install-mac.sh",
+  "what": "the wait for the containers inspects without a bound",
+  "old": "      if pq_inspect '{{.State.Health.Status}}' \"$c\"; then st=$PQ_OUTTXT; else st=missing; fi",
+  "new": "      st=$(docker inspect --format '{{.State.Health.Status}}' \"$c\" 2>/dev/null || echo missing)",
+  "fails": [
+   "IT-M69"
+  ]
+ },
+ {
+  "id": "IMM-382",
+  "file": "install-mac.sh",
+  "what": "the wait counts its pauses, not the wall clock (a bounded inspect that takes seconds is not counted)",
+  "old": "    wh_e=$(( $(date +%s) - wh_t0 ))",
+  "new": "    wh_e=$((wh_e + poll))",
+  "fails": [
+   "IT-M69"
+  ]
+ },
+ {
+  "id": "IMM-383",
+  "file": "install-mac.sh",
+  "what": "the finished-install check inspects the containers without a bound",
+  "old": "    { pq_inspect '{{.State.Status}} {{.State.Health.Status}}' \"$inf_c\" && [ \"$PQ_OUTTXT\" = \"running healthy\" ]; } || return 1   # (bounded: mike D176-MIKE-16)",
+  "new": "    [ \"$(docker inspect --format '{{.State.Status}} {{.State.Health.Status}}' \"$inf_c\" 2>/dev/null)\" = \"running healthy\" ] || return 1",
+  "fails": [
+   "IT-M69"
+  ]
+ },
+ {
+  "id": "IMM-384",
+  "file": "install-mac.sh",
+  "what": "the migrate state is read without a bound",
+  "old": "if pq_inspect '{{.State.Status}} {{.State.ExitCode}}' cv2-s5-migrate; then migrate_state=$PQ_OUTTXT; else migrate_state=missing; fi",
+  "new": "migrate_state=$(docker inspect --format '{{.State.Status}} {{.State.ExitCode}}' cv2-s5-migrate 2>/dev/null || echo missing)",
+  "fails": [
+   "IT-M69"
+  ]
+ },
+ {
+  "id": "IMM-385",
+  "file": "install-prereq.sh",
+  "what": "the Docker Desktop phrase is accepted anywhere in the engine's text (the old test)",
+  "old": "  pd_r=$(printf '%s\\n' \"$1\" | while IFS= read -r pd_l || [ -n \"$pd_l\" ]; do pd_t=${pd_l#\"${pd_l%%[! ]*}\"}; case $pd_t in (\"Operating System: Docker Desktop\"|\"Operating System: Docker Desktop \"*) echo y; break ;; esac; done)",
+  "new": "  pd_r=\"\"; case $1 in *\"Operating System: Docker Desktop\"*) pd_r=y ;; esac",
+  "fails": [
+   "IT-M59"
+  ]
+ },
+ {
+  "id": "IMM-400",
+  "file": "install-mac.sh",
+  "what": "the marker is published by a rename (mv -f), which REPLACES another run's marker",
+  "old": "    if ln \"$smw_t\" \"$1.shown\" 2>/dev/null; then rm -f -- \"$smw_t\" 2>/dev/null || :; return 0; fi",
+  "new": "    if mv -f \"$smw_t\" \"$1.shown\" 2>/dev/null; then return 0; fi",
+  "fails": [
+   "IT-M55"
+  ]
+ },
+ {
+  "id": "IMM-401",
+  "file": "install-mac.sh",
+  "what": "the marker is published by ln -f, which REPLACES another run's marker",
+  "old": "    if ln \"$smw_t\" \"$1.shown\" 2>/dev/null;",
+  "new": "    if ln -f \"$smw_t\" \"$1.shown\" 2>/dev/null;",
+  "fails": [
+   "IT-M55"
+  ]
+ },
+ {
+  "id": "IMM-402",
+  "file": "install-mac.sh",
+  "what": "a publication that failed because the name exists is not told from another failure",
+  "old": "    if [ -e \"$1.shown\" ] || [ -L \"$1.shown\" ]; then rm -f -- \"$smw_t\" 2>/dev/null || :; return 3; fi",
+  "new": "    if false; then rm -f -- \"$smw_t\" 2>/dev/null || :; return 3; fi",
+  "fails": [
+   "IT-M55"
+  ]
+ },
+ {
+  "id": "IMM-403",
+  "file": "install-mac.sh",
+  "what": "the run that lost the publication shows the token anyway",
+  "old": "      3) is_why=shown; exec 4>&- ;;",
+  "new": "      3) is_show=1 ;;",
+  "fails": [
+   "IT-M55"
+  ]
+ },
+ {
+  "id": "IMM-404",
+  "file": "install-mac.sh",
+  "what": "the run that lost the publication fails",
+  "old": "      3) is_why=shown; exec 4>&- ;;",
+  "new": "      3) stop \"$EX_WORKER\" marker_write_failed \"$is_tok\" \"the marker could not be published\" ;;",
+  "fails": [
+   "IT-M55"
+  ]
+ },
+ {
+  "id": "IMM-405",
+  "file": "install-mac.sh",
+  "what": "the project lookup runs under a bound of 99999 seconds (a stall is not noticed)",
+  "old": "pq_bounded_to \"$spi_f\" \"${CORTEX_DOCKER_PROBE:-15}\" \"$DOCKER_BIN\" exec",
+  "new": "pq_bounded_to \"$spi_f\" 99999 \"$DOCKER_BIN\" exec",
+  "fails": [
+   "IT-M56"
+  ]
+ },
+ {
+  "id": "IMM-406",
+  "file": "install-mac.sh",
+  "what": "a stalled project lookup is taken as an unknown id (it does not fail closed)",
+  "old": "  [ \"$spi_rc\" -ne 124 ] || return 124",
+  "new": "  :",
+  "fails": [
+   "IT-M56"
+  ]
+ },
+ {
+  "id": "IMM-407",
+  "file": "install-mac.sh",
+  "what": "the caller of the project lookup ignores a stall",
+  "old": "  [ \"$is_prc\" -ne 124 ] || stop \"$EX_START\" project_lookup_stalled",
+  "new": "  [ \"$is_prc\" -ne 124 ] || : project_lookup_stalled",
+  "fails": [
+   "IT-M56"
+  ]
+ },
+ {
+  "id": "IMM-408",
+  "file": "install-mac.sh",
+  "what": "the lookup's temporary file is not removed",
+  "old": "    rm -f -- \"$spi_f\" 2>/dev/null || :\n    PQ_PROBE_FILE=\"\"",
+  "new": "    :\n    PQ_PROBE_FILE=\"\"",
+  "fails": [
+   "IT-M56"
+  ]
+ },
+ {
+  "id": "IMM-409",
+  "file": "install-mac.sh",
+  "what": "the temporary marker file is not removed after a good publication",
+  "old": "    if ln \"$smw_t\" \"$1.shown\" 2>/dev/null; then rm -f -- \"$smw_t\" 2>/dev/null || :; return 0; fi",
+  "new": "    if ln \"$smw_t\" \"$1.shown\" 2>/dev/null; then return 0; fi",
+  "fails": [
+   "IT-M55"
+  ]
+ },
+ {
+  "id": "IMM-410",
+  "file": "install-mac.sh",
+  "what": "the temporary marker file is not removed when the publication fails for another reason",
+  "old": "  fi\n  rm -f -- \"$smw_t\" 2>/dev/null || :\n  return 1\n}",
+  "new": "  fi\n  return 1\n}",
+  "fails": [
+   "IT-M47"
+  ]
+ },
+ {
+  "id": "IMM-420",
+  "file": "install-mac.sh",
+  "what": "the path is printed twice (the second after its label line)",
+  "old": "sum_path() { sp_rc=0; printf '%s\\n%s\\n' \"$1\" \"$2\" || sp_rc=$?; log_line \"$1\"; log_line \"$2\"; return \"$sp_rc\"; }",
+  "new": "sum_path() { sp_rc=0; printf '%s\\n%s\\n%s\\n' \"$1\" \"$2\" \"$2\" || sp_rc=$?; log_line \"$1\"; log_line \"$2\"; return \"$sp_rc\"; }",
+  "fails": [
+   "IT-M57",
+   "IT-M62"
+  ]
+ },
+ {
+  "id": "IMM-421",
+  "file": "install-mac.sh",
+  "what": "the path of a pair is not printed after its label",
+  "old": "sum_path() { sp_rc=0; printf '%s\\n%s\\n' \"$1\" \"$2\" || sp_rc=$?; log_line \"$1\"; log_line \"$2\"; return \"$sp_rc\"; }",
+  "new": "sum_path() { sp_rc=0; printf '%s\\n' \"$1\" || sp_rc=$?; log_line \"$1\"; log_line \"$2\"; return \"$sp_rc\"; }",
+  "fails": [
+   "IT-M57",
+   "IT-M62"
+  ]
+ },
+ {
+  "id": "IMM-422",
+  "file": "install-mac.sh",
+  "what": "the label of the pair after the terminal write does not end with a colon",
+  "old": "if sum_tty_credential \"$is_tok\"; then sum_token_pair \"Token file (@M):\"",
+  "new": "if sum_tty_credential \"$is_tok\"; then sum_token_pair \"Token file (@M)\"",
+  "fails": [
+   "IT-M57",
+   "IT-M62"
+  ]
+ },
+ {
+  "id": "IMM-423",
+  "file": "install-mac.sh",
+  "what": "a path line is indented",
+  "old": "sum_path() { sp_rc=0; printf '%s\\n%s\\n' \"$1\" \"$2\" || sp_rc=$?; log_line \"$1\"; log_line \"$2\"; return \"$sp_rc\"; }",
+  "new": "sum_path() { sp_rc=0; printf '%s\\n   %s\\n' \"$1\" \"$2\" || sp_rc=$?; log_line \"$1\"; log_line \"$2\"; return \"$sp_rc\"; }",
+  "fails": [
+   "IT-M57"
+  ]
+ },
+ {
+  "id": "IMM-424",
+  "file": "install-mac.sh",
+  "what": "a path is printed on its label line",
+  "old": "sum_path() { sp_rc=0; printf '%s\\n%s\\n' \"$1\" \"$2\" || sp_rc=$?; log_line \"$1\"; log_line \"$2\"; return \"$sp_rc\"; }",
+  "new": "sum_path() { sp_rc=0; printf '%s %s\\n' \"$1\" \"$2\" || sp_rc=$?; log_line \"$1\"; log_line \"$2\"; return \"$sp_rc\"; }",
+  "fails": [
+   "IT-M57"
+  ]
+ },
+ {
+  "id": "IMM-425",
+  "file": "install-mac.sh",
+  "what": "a path line is folded at 78 columns",
+  "old": "sum_path() { sp_rc=0; printf '%s\\n%s\\n' \"$1\" \"$2\" || sp_rc=$?; log_line \"$1\"; log_line \"$2\"; return \"$sp_rc\"; }",
+  "new": "sum_path() { sp_rc=0; printf '%s\\n%s\\n' \"$1\" \"$(printf '%s' \"$2\" | fold -w 78)\" || sp_rc=$?; log_line \"$1\"; log_line \"$2\"; return \"$sp_rc\"; }",
+  "fails": [
+   "IT-M57"
+  ]
+ },
+ {
+  "id": "IMM-426",
+  "file": "install-mac.sh",
+  "what": "the terminal block names the file inline",
+  "old": "    printf '   it will not be shown again. It is also in the file named below (%s).\\n' \"$(sum_mode \"$stc_f\")\"",
+  "new": "    printf '   it will not be shown again. It is also in the file %s (%s).\\n' \"$stc_f\" \"$(sum_mode \"$stc_f\")\"",
+  "fails": [
+   "IT-M57",
+   "IT-M62"
+  ]
+ },
+ {
+  "id": "IMM-427",
+  "file": "install-mac.sh",
+  "what": "the could-not-be-shown line holds the path inline",
+  "old": "else sum_token_pair \"Credential could not be shown. It is in this file (@M):\"; fi\n    exec 4>&-\n  fi\n  return 0",
+  "new": "else say \"Credential could not be shown. It is in $is_tok (0600).\"; fi\n    exec 4>&-\n  fi\n  return 0",
+  "fails": [
+   "IT-M49",
+   "IT-M62"
+  ]
+ },
+ {
+  "id": "IMM-428",
+  "file": "install-mac.sh",
+  "what": "the failing-test section holds the path inline",
+  "old": "say \" Credential: NOT SHOWN (a test failed)\"; sum_token_pair \"   The lead's sign-in token is in this file (@M):\"",
+  "new": "say \" Credential: NOT SHOWN (a test failed)\"; say \"   The lead's sign-in token is in $is_tok (0600).\"",
+  "fails": [
+   "IT-M57",
+   "IT-M62"
+  ]
+ },
+ {
+  "id": "IMM-429",
+  "file": "install-mac.sh",
+  "what": "a reissue names the file inline",
+  "old": "noterm) say \" Credential: NOT SHOWN (no terminal to show it on)\"; say \"   The next run that ends well on a terminal shows it once.\"; sum_token_pair \"   The lead's sign-in token is in this file (@M):\" ;;",
+  "new": "noterm) say \" Credential: NOT SHOWN (no terminal to show it on)\"; say \"   The next run that ends well on a terminal shows it once.\"; say \"   It is in $SUM_TOKEN_PATH (0600).\" ;;",
+  "fails": [
+   "IT-M57",
+   "IT-M62"
+  ]
+ },
+ {
+  "id": "IMM-430",
+  "file": "install-mac.sh",
+  "what": "the section of a run with no terminal holds the path inline",
+  "old": "noterm) say \" Credential: NOT SHOWN (no terminal to show it on)\"; say \"   The next run that ends well on a terminal shows it once.\"; sum_token_pair \"   The lead's sign-in token is in this file (@M):\" ;;",
+  "new": "noterm) say \" Credential: NOT SHOWN (no terminal to show it on)\"; say \"   The lead's sign-in token is in $is_tok (0600). The next run that ends well on a terminal shows it once.\" ;;",
+  "fails": [
+   "IT-M43",
+   "IT-M62"
+  ]
+ },
+ {
+  "id": "IMM-431",
+  "file": "install-mac.sh",
+  "what": "step 7 holds the token file's path inline (and the pair follows: twice)",
+  "old": "sum_set 7 ok \"$(sum_mode \"$token\"), path below\"; SUM_TOKEN_PATH=$token",
+  "new": "sum_set 7 ok \"$(sum_mode \"$token\"), $token\"; SUM_TOKEN_PATH=$token",
+  "fails": [
+   "IT-M62"
+  ]
+ },
+ {
+  "id": "IMM-432",
+  "file": "install-mac.sh",
+  "what": "a stop after the mint does not end with the token file's pair",
+  "old": "  sum_path \"$(sum_label \"The lead's token file (@M):\")\" \"$SUM_TOKEN_PATH\" || :\n  sum_pair_hook",
+  "new": "  sum_pair_hook",
+  "fails": [
+   "IT-M47",
+   "IT-M62",
+   "IT-M63"
+  ]
+ },
+ {
+  "id": "IMM-433",
+  "file": "install-mac.sh",
+  "what": "a stop prints the pair although it was already printed (twice)",
+  "old": "[ \"${SUM_PUBLISHED:-0}\" -eq 1 ] && [ -n \"${SUM_TOKEN_PATH:-}\" ] && [ \"${SUM_PAIR_DONE:-0}\" -eq 0 ] || return 0",
+  "new": "[ \"${SUM_PUBLISHED:-0}\" -eq 1 ] && [ -n \"${SUM_TOKEN_PATH:-}\" ] || return 0",
+  "fails": [
+   "IT-M62"
+  ]
+ },
+ {
+  "id": "IMM-434",
+  "file": "install-mac.sh",
+  "what": "the pair is not recorded as printed (a stop prints it again)",
+  "old": "  SUM_PAIR_DONE=1\n  sum_defer_end\n}",
+  "new": "  sum_defer_end\n}",
+  "fails": [
+   "IT-M62"
+  ]
+ },
+ {
+  "id": "IMM-436",
+  "file": "install-mac.sh",
+  "what": "a line before the summary names the home (a prefix of the token file's path) on a repeat run",
+  "old": "sum_done_lines() {\n  report_strays",
+  "new": "sum_done_lines() {\n  if [ \"$1\" = again ]; then say \"install: already installed and healthy in $home_dir; nothing was changed.\"; fi\n  report_strays",
+  "fails": [
+   "IT-M62",
+   "IT-M66"
+  ]
+ },
+ {
+  "id": "IMM-437",
+  "file": "install-mac.sh",
+  "what": "a reissue says the new token file's path inline",
+  "old": "echo \"install: a new token file was made (mode 600); its path is named below. The old token is superseded: update CORTEX_TOKEN_FILE to that path.\"",
+  "new": "echo \"install: new token file $new (mode 600). The old token is superseded: update CORTEX_TOKEN_FILE to this path.\"",
+  "fails": [
+   "IT-M62"
+  ]
+ },
+ {
+  "id": "IMM-438",
+  "file": "install-mac.sh",
+  "what": "the bootstrap-already-done line names the token file inline",
+  "old": "echo \"install: the lead's token file already exists; bootstrap is already done (use --reissue-token for a new one).\"",
+  "new": "echo \"install: $token exists; bootstrap already done (use --reissue-token for a new one).\"",
+  "fails": [
+   "IT-M62"
+  ]
+ },
+ {
+  "id": "IMM-439",
+  "file": "install-mac.sh",
+  "what": "the empty-token-file line names the file inline",
+  "old": "echo \"install: the lead's token file is empty (a failed earlier run); minting a new token\"",
+  "new": "echo \"install: $token is empty (a failed earlier run); minting a new token\"",
+  "fails": [
+   "IT-M62"
+  ]
+ },
+ {
+  "id": "IMM-440",
+  "file": "install-mac.sh",
+  "what": "say_done is given the token file path",
+  "old": "\"see-the-summary\" \"${CORTEX_LOG:-none}\" || :",
+  "new": "\"$is_tok\" \"${CORTEX_LOG:-none}\" || :",
+  "fails": [
+   "IT-M17"
+  ]
+ },
+ {
+  "id": "IMM-441",
+  "file": "install-mac.sh",
+  "what": "the pair is printed BEFORE the write to the terminal (a failed write still says 'Token file')",
+  "old": "    if sum_tty_credential \"$is_tok\"; then sum_token_pair \"Token file (@M):\"; else sum_token_pair \"Credential could not be shown. It is in this file (@M):\"; fi",
+  "new": "    sum_token_pair \"Token file (@M):\"; sum_tty_credential \"$is_tok\" || :",
+  "fails": [
+   "IT-M49",
+   "IT-M62"
+  ]
+ },
+ {
+  "id": "IMM-442",
+  "file": "install-mac.sh",
+  "what": "the section of a run that shows the credential holds the pair too (the old place: the label after the write is then missing)",
+  "old": "say \"   The file that holds it too ($(sum_mode \"$SUM_TOKEN_PATH\")) is named below, after this summary.\" ;;",
+  "new": "sum_token_pair \"   It is also in this file (@M):\" ;;",
+  "fails": [
+   "IT-M62"
+  ]
+ },
+ {
+  "id": "IMM-443",
+  "file": "install-mac.sh",
+  "what": "the terminal block says 'in the file above' (the r1 wording)",
+  "old": "It is also in the file named below (%s).\\n' \"$(sum_mode \"$stc_f\")\"",
+  "new": "It is also in the file above (%s).\\n' \"$(sum_mode \"$stc_f\")\"",
+  "fails": [
+   "IT-M57",
+   "IT-M62"
+  ]
+ },
+ {
+  "id": "IMM-444",
+  "file": "install-mac.sh",
+  "what": "a reissue does not record the new token file for the pair",
+  "old": "  SUM_TOKEN_PATH=$is_tok   # a stop from here on ends with the pair (sum_pair_at_stop) unless a pair was already printed",
+  "new": "  :",
+  "fails": [
+   "IT-M62"
+  ]
+ },
+ {
+  "id": "IMM-445",
+  "file": "install-mac.sh",
+  "what": "a run's end does not record the token file that signed in (the pair is empty on a repeat run)",
+  "old": "  SUM_TOKEN_PATH=$is_tok   # a stop from here on",
+  "new": "  :   # a stop from here on",
+  "fails": [
+   "IT-M62"
+  ]
+ },
+ {
+  "id": "IMM-450",
+  "file": "install-mac.sh",
+  "what": "the exit handler does not name the token file after a signal (MACSUM-MIKE-01)",
+  "old": "if [ \"$eh_st\" -ne 0 ]; then sum_no_token_words || :; sum_pair_at_stop || :; inst_cred_pair_at_stop || :; fi",
+  "new": "if [ \"$eh_st\" -ne 0 ]; then sum_no_token_words || :; inst_cred_pair_at_stop || :; fi",
+  "fails": [
+   "IT-M63"
+  ]
+ },
+ {
+  "id": "IMM-451",
+  "file": "install-mac.sh",
+  "what": "the token file is not the run's destination when it is published (MACSUM-MIKE-02)",
+  "old": "  SUM_TOKEN_PATH=$dest; SUM_PUBLISHED=1",
+  "new": "  :",
+  "fails": [
+   "IT-M62",
+   "IT-M63"
+  ]
+ },
+ {
+  "id": "IMM-452",
+  "file": "install-mac.sh",
+  "what": "the quiet removal of the token copy runs in the parent with its output on /dev/null (the recovery pair is lost to a signal, MACSUM-MIKE-02)",
+  "old": "token_copy_rm() { ( trap - EXIT HUP INT TERM; docker exec cv2-s5-server rm -f \"$token_in_container\" >/dev/null 2>&1 ); }",
+  "new": "token_copy_rm() { docker exec cv2-s5-server rm -f \"$token_in_container\" >/dev/null 2>&1; }",
+  "fails": [
+   "IT-M63"
+  ]
+ },
+ {
+  "id": "IMM-453",
+  "file": "install-mac.sh",
+  "what": "a sign-in is accepted although the project's id could not be read (MACSUM-MIKE-03)",
+  "old": "[ -n \"$is_pid\" ] && [ \"$sw_pid\" = \"$is_pid\" ]; then is_found=1",
+  "new": "{ [ -z \"$is_pid\" ] || [ \"$sw_pid\" = \"$is_pid\" ]; }; then is_found=1",
+  "fails": [
+   "IT-M48"
+  ]
+ },
+ {
+  "id": "IMM-454",
+  "file": "install-mac.sh",
+  "what": "a reissue is not measured (MACSUM-MIKE-04)",
+  "old": "  if [ \"$1\" = reissue ]; then sum_measure \"${2:-}\"; else sum_measure; fi   # a reissue: the NEW token file alone is tried, and its pair is the one printed",
+  "new": "  if [ \"$1\" = reissue ]; then is_bad=\"\"; is_tok=${2:-}; is_tid=unknown; else sum_measure; fi",
+  "fails": [
+   "IT-M64"
+  ]
+ },
+ {
+  "id": "IMM-455",
+  "file": "install-mac.sh",
+  "what": "a reissue accepts an older token file that signed in (MACSUM-MIKE-04)",
+  "old": "  if [ -n \"${1:-}\" ]; then set -- \"$1\"; else set -- \"$home_dir/$lead.token.\"[0-9]*Z \"$home_dir/$lead.token\"; fi   # an argument: ONLY that file is a candidate (the reissue's new token)",
+  "new": "  set -- \"$home_dir/$lead.token.\"[0-9]*Z \"$home_dir/$lead.token\"",
+  "fails": [
+   "IT-M64"
+  ]
+ },
+ {
+  "id": "IMM-456",
+  "file": "install-mac.sh",
+  "what": "the credential-bearing curl reads the default configuration (no -q, MACSUM-MIKE-05)",
+  "old": "curl -q --silent --noproxy '*' --max-time 10 -K - -w",
+  "new": "curl --silent --noproxy '*' --max-time 10 -K - -w",
+  "fails": [
+   "IT-M64"
+  ]
+ },
+ {
+  "id": "IMM-457",
+  "file": "install-mac.sh",
+  "what": "the project lookup runs in a command substitution (its probe is invisible to the exit handler, MACSUM-MIKE-06)",
+  "old": "  is_prc=0; sum_project_id || is_prc=$?; is_pid=${SUM_PID:-}",
+  "new": "  is_prc=0; is_pid=$(sum_project_id; printf '%s' \"$SUM_PID\") || is_prc=$?",
+  "fails": [
+   "IT-M63"
+  ]
+ },
+ {
+  "id": "IMM-458",
+  "file": "install-mac.sh",
+  "what": "the lookup's answer file is not registered for the exit handler (MACSUM-MIKE-06)",
+  "old": "    PQ_PROBE_FILE=$spi_f\n    spi_rc=0; pq_bounded_to",
+  "new": "    spi_rc=0; pq_bounded_to",
+  "fails": [
+   "IT-M63"
+  ]
+ },
+ {
+  "id": "IMM-459",
+  "file": "install-mac.sh",
+  "what": "a label says 0600 whatever the file's mode (MACSUM-MIKE-07)",
+  "old": "sum_mode() { sm_b=$(mode_of \"$1\") && printf '0%s' \"$sm_b\" || printf 'mode unknown'; }",
+  "new": "sum_mode() { printf '0600'; }",
+  "fails": [
+   "IT-M64"
+  ]
+ },
+ {
+  "id": "IMM-460",
+  "file": "install-mac.sh",
+  "what": "--no-start ends without the summary of the steps (MACSUM-MIKE-08)",
+  "old": "  for ns_n in 5 6 7 8; do sum_set \"$ns_n\" skipped \"--no-start\"; done\n  say \" What was done\"; sum_steps_text | while IFS= read -r ns_l; do say \"$ns_l\"; done",
+  "new": "  :",
+  "fails": [
+   "IT-M64"
+  ]
+ },
+ {
+  "id": "IMM-461",
+  "file": "install-mac.sh",
+  "what": "--no-start marks the steps it did not run as ok (MACSUM-MIKE-08)",
+  "old": "do sum_set \"$ns_n\" skipped \"--no-start\"; done",
+  "new": "do sum_set \"$ns_n\" ok \"--no-start\"; done",
+  "fails": [
+   "IT-M64"
+  ]
+ },
+ {
+  "id": "IMM-462",
+  "file": "install-mac.sh",
+  "what": "a stop names the token file although this run published nothing (W1-296b)",
+  "old": "[ \"${SUM_PUBLISHED:-0}\" -eq 1 ] && [ -n \"${SUM_TOKEN_PATH:-}\" ] && [ \"${SUM_PAIR_DONE:-0}\" -eq 0 ] || return 0",
+  "new": "[ -n \"${SUM_TOKEN_PATH:-}\" ] && [ \"${SUM_PAIR_DONE:-0}\" -eq 0 ] || return 0",
+  "fails": [
+   "IT-M63"
+  ]
+ },
+ {
+  "id": "IMM-464",
+  "file": "install-mac.sh",
+  "what": "a wrapped line is cut at 60 columns instead of broken at a space (addendum 2 rule 1)",
+  "old": "    else printf '%s\\n' \"$(sum_ascii \"$sw_cur\")\"; sw_cur=\"$sw_pad$sw_w\"; fi\n  done\n  set +f",
+  "new": "    else printf '%.60s\\n' \"$(sum_ascii \"$sw_cur\")\"; sw_cur=\"$sw_pad$sw_w\"; fi\n  done\n  set +f",
+  "fails": [
+   "IT-M65"
+  ]
+ },
+ {
+  "id": "IMM-465",
+  "file": "install-mac.sh",
+  "what": "a continuation line starts at column 1 instead of the value's indent (addendum 2 rule 1)",
+  "old": "    else printf '%s\\n' \"$(sum_ascii \"$sw_cur\")\"; sw_cur=\"$sw_pad$sw_w\"; fi\n  done\n  set +f",
+  "new": "    else printf '%s\\n' \"$(sum_ascii \"$sw_cur\")\"; sw_cur=\"$sw_w\"; fi\n  done\n  set +f",
+  "fails": [
+   "IT-M65"
+  ]
+ },
+ {
+  "id": "IMM-466",
+  "file": "install-mac.sh",
+  "what": "the signer's fingerprint is cut at 18 characters (addendum 2 rule 2)",
+  "old": "signed by $(sum_fpr \"$CORTEX_ANCHOR_FPR\")",
+  "new": "signed by $(printf '%.18s' \"$CORTEX_ANCHOR_FPR\")...",
+  "fails": [
+   "IT-M65"
+  ]
+ },
+ {
+  "id": "IMM-467",
+  "file": "install-mac.sh",
+  "what": "the header carries more than the system (a Compose version, addendum 2 rule 4)",
+  "old": "  printf '%s' \"$sm_d\"   # (addendum 2 rule 4)",
+  "new": "  printf '%s, Compose 2.99.9' \"$sm_d\"   # (addendum 2 rule 4)",
+  "fails": [
+   "IT-M65"
+  ]
+ },
+ {
+  "id": "IMM-468",
+  "file": "install-mac.sh",
+  "what": "the old 'install: done' line is back before the summary (addendum 2 rule 5)",
+  "old": "sum_done_lines() {\n  report_strays",
+  "new": "sum_done_lines() {\n  echo \"install: done. Server http://127.0.0.1:$port/v2/health/ready\"\n  report_strays",
+  "fails": [
+   "IT-M65",
+   "IT-M66"
+  ]
+ },
+ {
+  "id": "IMM-469",
+  "file": "install-mac.sh",
+  "what": "a newline inside a value is replaced by a space, not joined with ', ' (addendum 2 rule 3)",
+  "old": "[ -z \"$so_l\" ] || so_o=\"${so_o:+$so_o, }$so_l\"",
+  "new": "[ -z \"$so_l\" ] || so_o=\"${so_o:+$so_o }$so_l\"",
+  "fails": [
+   "IT-M65"
+  ]
+ },
+ {
+  "id": "IMM-470",
+  "file": "install-mac.sh",
+  "what": "the health line does not carry the endpoint (addendum 2 rule 5: the old closing line's fact)",
+  "old": "\"$is_hc ok\" \"http://127.0.0.1:$port\")",
+  "new": "\"$is_hc ok\" \"\")",
+  "fails": [
+   "IT-M65"
+  ]
+ },
+ {
+  "id": "IMM-471",
+  "file": "install-mac.sh",
+  "what": "a second run's step 2 is not 'ok (already done)' (SUM-7)",
+  "old": "  [ -n \"${PQ_SHORT:-}\" ] || sum_set 2 \"ok (already done)\" \"\"",
+  "new": "  :",
+  "fails": [
+   "IT-M66"
+  ]
+ },
+ {
+  "id": "IMM-472",
+  "file": "install-mac.sh",
+  "what": "the marker of a shown credential is reported as a stray file (printed before the summary)",
+  "old": "|\"$lead.token.shown\"|\"$lead\".token.[0123456789]*|installation.kos.token|",
+  "new": "|\"$lead\".token.[0123456789]*|installation.kos.token|",
+  "fails": [
+   "IT-M66"
+  ]
+ },
+ {
+  "id": "IMM-473",
+  "file": "install-mac.sh",
+  "what": "no mint reservation is made (two mints for one lead can run at once, cox W1-299a)",
+  "old": "  dest=$1\n  mint_reserve\n",
+  "new": "  dest=$1\n  :\n",
+  "fails": [
+   "IT-M67"
+  ]
+ },
+ {
+  "id": "IMM-474",
+  "file": "install-mac.sh",
+  "what": "the exit handler does not release the mint reservation (a TERM leaves it behind)",
+  "old": "  mint_release || :   # (cox W1-299a, W1-300c items 4 and 9) the reservation LAST: after the cleanups and after the pair",
+  "new": "  :",
+  "fails": [
+   "IT-M67"
+  ]
+ },
+ {
+  "id": "IMM-475",
+  "file": "install-mac.sh",
+  "what": "a stale reservation is deleted and taken over instead of failing closed",
+  "old": "  stop \"$EX_WORKER\" mint_reserved \"$mr_d${mr_r:+ ($mr_r)}\" \"another install or token reissue of this account is running\"",
+  "new": "  rm -rf \"$mr_d\"; mkdir -m 700 \"$mr_d\"; MINT_RES=$mr_d; return 0",
+  "fails": [
+   "IT-M67"
+  ]
+ },
+ {
+  "id": "IMM-476",
+  "file": "install-mac.sh",
+  "what": "the contender's refusal names the token file (W1-296b: no token path)",
+  "old": "  stop \"$EX_WORKER\" mint_reserved \"$mr_d${mr_r:+ ($mr_r)}\" \"another install or token reissue of this account is running\"",
+  "new": "  stop \"$EX_WORKER\" mint_reserved \"$dest\" \"another install or token reissue of this account is running\"",
+  "fails": [
+   "IT-M67"
+  ]
+ },
+ {
+  "id": "IMM-477",
+  "file": "install-mac.sh",
+  "what": "the token file is published by a replacing move (a file of another run is overwritten)",
+  "old": "  if ln \"$part\" \"$dest\" 2>/dev/null && ",
+  "new": "  if mv -f \"$part\" \"$dest\" 2>/dev/null && ",
+  "fails": [
+   "IT-M67"
+  ]
+ },
+ {
+  "id": "IMM-478",
+  "file": "install-mac.sh",
+  "what": "the stop pair does not check the inode (a decoy under the published name is claimed)",
+  "old": "  [ -n \"${SUM_TOKEN_INODE:-}\" ] && [ \"$(ls -di -- \"$SUM_TOKEN_PATH\" 2>/dev/null | cut -d' ' -f1)\" = \"$SUM_TOKEN_INODE\" ] || return 0",
+  "new": "  :",
+  "fails": [
+   "IT-M67"
+  ]
+ },
+ {
+  "id": "IMM-479",
+  "file": "install-mac.sh",
+  "what": "the published file's inode is not recorded (the inode check is then skipped)",
+  "old": "  SUM_TOKEN_INODE=$(ls -di -- \"$part\" 2>/dev/null | cut -d' ' -f1) || SUM_TOKEN_INODE=\"\"",
+  "new": "  SUM_TOKEN_INODE=\"\"",
+  "fails": [
+   "IT-M67"
+  ]
+ },
+ {
+  "id": "IMM-480",
+  "file": "install-mac.sh",
+  "what": "the reservation holds no record of its owner",
+  "old": "    { printf 'pid=%s\\n' \"$$\"; printf 'started=%s\\n' \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"; printf 'host=%s\\n' \"$(uname -n 2>/dev/null || echo unknown)\"; printf 'home=%s\\n' \"$home_dir\"; } > \"$mr_d/owner\" 2>/dev/null || :",
+  "new": "    :",
+  "fails": [
+   "IT-M67"
+  ]
+ },
+ {
+  "id": "IMM-481",
+  "file": "install-mac.sh",
+  "what": "the reservation directory is made OPEN (mode 0755: readable and enterable by others)",
+  "old": "  if mkdir -m 700 \"$mr_d\" 2>/dev/null; then",
+  "new": "  if mkdir -m 755 \"$mr_d\" 2>/dev/null; then",
+  "fails": [
+   "IT-M67"
+  ]
+ },
+ {
+  "id": "IMM-482",
+  "file": "install-mac.sh",
+  "what": "the reissue's same-second refusal names the token file",
+  "old": "stop \"$EX_WORKER\" token_exists \"\" \"a token file with this time stamp already exists; try again in a second\"",
+  "new": "stop \"$EX_WORKER\" token_exists \"$new\" \"a token file with this time stamp already exists; try again in a second\"",
+  "fails": [
+   "IT-M67"
+  ]
+ },
+ {
+  "id": "IMM-483",
+  "file": "install-mac.sh",
+  "what": "the reservation's place follows $HOME, not the account's home from the directory service (W1-300a)",
+  "old": "  ah=$(acct_dirsvc \"$ah_u\") || return 1",
+  "new": "  ah=${HOME:-}",
+  "fails": [
+   "IT-M70"
+  ]
+ },
+ {
+  "id": "IMM-484",
+  "file": "install-mac.sh",
+  "what": "the reservation is made in the install home, not at the account's home (a mint of another home is not refused)",
+  "old": "  mr_d=\"$mr_h/.cortex-mint.reservation\"",
+  "new": "  mr_d=\"$home_dir/.cortex-mint.reservation\"",
+  "fails": [
+   "IT-M70"
+  ]
+ },
+ {
+  "id": "IMM-485",
+  "file": "install-mac.sh",
+  "what": "the reservation is per lead, not per account (a mint of another lead is not refused)",
+  "old": "  mr_d=\"$mr_h/.cortex-mint.reservation\"",
+  "new": "  mr_d=\"$mr_h/.cortex-mint.reservation.$lead\"",
+  "fails": [
+   "IT-M70"
+  ]
+ },
+ {
+  "id": "IMM-486",
+  "file": "install-mac.sh",
+  "what": "an account home that is a symbolic link is accepted for the reservation",
+  "old": "  { [ -d \"$ah\" ] && [ ! -L \"$ah\" ] && [ -O \"$ah\" ]; } || return 1",
+  "new": "  { [ -d \"$ah\" ] && [ -O \"$ah\" ]; } || return 1",
+  "fails": [
+   "IT-M70"
+  ]
+ },
+ {
+  "id": "IMM-487",
+  "file": "install-mac.sh",
+  "what": "an account home that is a regular file of yours is accepted for the reservation",
+  "old": "  { [ -d \"$ah\" ] && [ ! -L \"$ah\" ] && [ -O \"$ah\" ]; } || return 1",
+  "new": "  { [ ! -L \"$ah\" ] && [ -O \"$ah\" ]; } || return 1",
+  "fails": [
+   "IT-M70"
+  ]
+ },
+ {
+  "id": "IMM-488",
+  "file": "install-mac.sh",
+  "what": "the reservation is released BEFORE the owned cleanups (the server's copy and the stage) on an exit",
+  "old": "  mint_cleanup || :   # (cox W1-300c item 4) what THIS run owns of a mint (its stage file, the server's copy of the token) BEFORE the reservation is released, whatever ended the run",
+  "new": "  mint_release || :\n  mint_cleanup || :",
+  "fails": [
+   "IT-M70"
+  ]
+ },
+ {
+  "id": "IMM-489",
+  "file": "install-mac.sh",
+  "what": "an exit does not remove the server's copy of the token a trapped run may have made",
+  "old": "  if [ \"${MINT_CTR:-0}\" -eq 1 ]; then MINT_CTR=0; { [ -n \"${DOCKER_BIN:-}\" ] && pq_bounded 10 \"$DOCKER_BIN\" exec cv2-s5-server rm -f \"$token_in_container\" >/dev/null 2>&1; } || warn \"the temporary copy of the token in the server container could not be removed (it lives only as long as the container)\" || :; fi",
+  "new": "  :",
+  "fails": [
+   "IT-M70"
+  ]
+ },
+ {
+  "id": "IMM-490",
+  "file": "install-mac.sh",
+  "what": "an exit does not remove the stage file this run made",
+  "old": "&& { rm -f -- \"$mcl_p\" 2>/dev/null ||",
+  "new": "&& { : ||",
+  "fails": [
+   "IT-M70"
+  ]
+ },
+ {
+  "id": "IMM-491",
+  "file": "install-mac.sh",
+  "what": "a stage that cannot be removed after the publication ends with the exit of 'no file was made' (7), not its own (9)",
+  "old": "stop \"$EX_STAGE\" stage_left",
+  "new": "stop \"$EX_WORKER\" stage_left",
+  "fails": [
+   "IT-M70"
+  ]
+ },
+ {
+  "id": "IMM-492",
+  "file": "install-mac.sh",
+  "what": "the leftover stage is named with a placeholder, not the actual pid (W1-300e)",
+  "old": "stage_left \"$$\" \"the token file was published",
+  "new": "stage_left \"\" \"the token file was published",
+  "fails": [
+   "IT-M70"
+  ]
+ },
+ {
+  "id": "IMM-493",
+  "file": "install-mac.sh",
+  "what": "the host stage name is not unique per run (<destination>.part, W1-300e)",
+  "old": "  part=\"$dest.part.$$\"",
+  "new": "  part=\"$dest.part\"",
+  "fails": [
+   "IT-M70"
+  ]
+ },
+ {
+  "id": "IMM-494",
+  "file": "install-mac.sh",
+  "what": "the deferral of the pair's signals is not armed (a TERM inside the pair's transition is handled at once)",
+  "old": "sum_defer_begin() { [ \"${EH_ON:-0}\" -eq 1 ] && return 0; SUM_SIG=0; trap 'SUM_SIG=129' HUP; trap 'SUM_SIG=130' INT; trap 'SUM_SIG=143' TERM; }",
+  "new": "sum_defer_begin() { [ \"${EH_ON:-0}\" -eq 1 ] && return 0; SUM_SIG=0; }",
+  "fails": [
+   "IT-M71"
+  ]
+ },
+ {
+  "id": "IMM-495",
+  "file": "install-mac.sh",
+  "what": "a signal noted during the pair's transition is dropped (the run goes on as if nothing came)",
+  "old": "[ \"${1:-}\" = noexit ] || [ \"${SUM_SIG:-0}\" -eq 0 ] || eh_main_sig \"$SUM_SIG\"; return 0; }",
+  "new": "return 0; }",
+  "fails": [
+   "IT-M71"
+  ]
+ },
+ {
+  "id": "IMM-496",
+  "file": "install-mac.sh",
+  "what": "a token file that ends without a newline is refused by the sign-in (the real server writes none)",
+  "old": "{ IFS= read -r sw_t < \"$1\" || [ -n \"$sw_t\" ]; } 2>/dev/null || sw_t=\"\"",
+  "new": "IFS= read -r sw_t < \"$1\" 2>/dev/null || sw_t=\"\"",
+  "fails": [
+   "IT-M72"
+  ]
+ },
+ {
+  "id": "IMM-497",
+  "file": "install-mac.sh",
+  "what": "a token file that ends without a newline cannot be shown on the terminal",
+  "old": "{ IFS= read -r stc_t < \"$stc_f\" || [ -n \"$stc_t\" ]; } 2>/dev/null || { stc_t=\"\"; return 1; }",
+  "new": "IFS= read -r stc_t < \"$stc_f\" 2>/dev/null || { stc_t=\"\"; return 1; }",
+  "fails": [
+   "IT-M72"
+  ]
+ },
+ {
+  "id": "IMM-498",
+  "file": "install-mac.sh",
+  "what": "a whoami answer with a duplicate top-level key is accepted",
+  "old": "        if (key in seen) { print \"BAD\"; exit }\n",
+  "new": "",
+  "fails": [
+   "IT-M72"
+  ]
+ },
+ {
+  "id": "IMM-499",
+  "file": "install-mac.sh",
+  "what": "a whoami answer with anything after its object is accepted",
+  "old": "      if (i <= n) { print \"BAD\"; exit }\n      print \"OK\"",
+  "new": "      print \"OK\"",
+  "fails": [
+   "IT-M72"
+  ]
+ },
+ {
+  "id": "IMM-500",
+  "file": "install-mac.sh",
+  "what": "a whoami answer of any size is accepted (the 4096-byte bound)",
+  "old": "if (n < 2 || n > 4096) { print \"BAD\"; exit }",
+  "new": "if (n < 2) { print \"BAD\"; exit }",
+  "fails": [
+   "IT-M72"
+  ]
+ },
+ {
+  "id": "IMM-501",
+  "file": "install-mac.sh",
+  "what": "a whoami answer without a valid token id is accepted",
+  "old": "printf '%s\\n' \"$sj_t\" | grep -Eq '^[A-Za-z0-9._-]{1,128}$' || return 1",
+  "new": ":",
+  "fails": [
+   "IT-M72"
+  ]
+ },
+ {
+  "id": "IMM-502",
+  "file": "install-mac.sh",
+  "what": "a name of any shape is accepted from the whoami answer (a token echoed in a field is printed)",
+  "old": "printf '%s\\n' \"$sj_n\" | grep -Eq '^[a-z][a-z0-9-]{0,31}$' || return 1",
+  "new": ":",
+  "fails": [
+   "IT-M72"
+  ]
+ },
+ {
+  "id": "IMM-503",
+  "file": "install-mac.sh",
+  "what": "an escaped value of a wanted field is accepted (\\u0061)",
+  "old": "          if (esc && (key == \"name\" || key == \"kind\" || key == \"role\" || key == \"project\" || key == \"token_id\")) { print \"BAD\"; exit }\n",
+  "new": "",
+  "fails": [
+   "IT-M72"
+  ]
+ },
+ {
+  "id": "IMM-504",
+  "file": "install-mac.sh",
+  "what": "step 4 prints the whole image digest (64 hex digits), not 12 and '...'",
+  "old": "\"$(printf '%.12s' \"$sdg_h\")\"",
+  "new": "\"$sdg_h\"",
+  "fails": [
+   "IT-M73"
+  ]
+ },
+ {
+  "id": "IMM-505",
+  "file": "install-mac.sh",
+  "what": "a word of the header over 16 characters is printed whole",
+  "old": "if [ \"${#sc_w}\" -gt 16 ]; then sc_h=$(printf '%.16s' \"$sc_w\"); sc_w=\"$sc_h...\"; fi",
+  "new": "if [ \"${#sc_w}\" -gt 160 ]; then sc_h=$(printf '%.16s' \"$sc_w\"); sc_w=\"$sc_h...\"; fi",
+  "fails": [
+   "IT-M73"
+  ]
+ },
+ {
+  "id": "IMM-506",
+  "file": "install-mac.sh",
+  "what": "a header word that is shortened loses the comma that separates the items of the header",
+  "old": "sc_c=\"\"; case $sc_w in *,) sc_c=\",\"; sc_w=${sc_w%,} ;; esac",
+  "new": "sc_c=\"\"",
+  "fails": [
+   "IT-M73"
+  ]
+ },
+ {
+  "id": "IMM-507",
+  "file": "install-mac.sh",
+  "what": "tracing is not switched off at the top of the installer (a trace holds every secret)",
+  "old": "set +x\nunset val ms_v inf_v sw_t stc_t sms_l sw_wb sw_json",
+  "new": "unset val ms_v inf_v sw_t stc_t sms_l sw_wb sw_json",
+  "fails": [
+   "IT-M74"
+  ]
+ },
+ {
+  "id": "IMM-508",
+  "file": "install-mac.sh",
+  "what": "the names that carry a secret are not un-exported at the top of the installer",
+  "old": "set +x\nunset val ms_v inf_v sw_t stc_t sms_l sw_wb sw_json",
+  "new": "set +x",
+  "fails": [
+   "IT-M75"
+  ]
+ },
+ {
+  "id": "IMM-509",
+  "file": "install-mac.sh",
+  "what": "a token file of any mode is selected for the sign-in (the owner and mode check is gone)",
+  "old": "    if [ -O \"$sc_f\" ] && { [ \"$(mode_of \"$sc_f\")\" = 600 ] || [ \"$(mode_of \"$sc_f\")\" = 400 ]; }; then",
+  "new": "    if true; then",
+  "fails": [
+   "IT-M76"
+  ]
+ },
+ {
+  "id": "IMM-510",
+  "file": "install-mac.sh",
+  "what": "a token file of mode 0400 is refused (only 0600 is safe)",
+  "old": "{ [ \"$(mode_of \"$sc_f\")\" = 600 ] || [ \"$(mode_of \"$sc_f\")\" = 400 ]; }",
+  "new": "{ [ \"$(mode_of \"$sc_f\")\" = 600 ]; }",
+  "fails": [
+   "IT-M76"
+  ]
+ },
+ {
+  "id": "IMM-511",
+  "file": "install-mac.sh",
+  "what": "the two stop sentences about the token are swapped (the mint ran / did not run)",
+  "old": "  if [ \"${MINT_RAN:-0}\" -eq 1 ]; then printf '%s\\n' \"install: No new token file was published",
+  "new": "  if [ \"${MINT_RAN:-0}\" -eq 0 ]; then printf '%s\\n' \"install: No new token file was published",
+  "fails": [
+   "IT-M77"
+  ]
+ },
+ {
+  "id": "IMM-512",
+  "file": "install-mac.sh",
+  "what": "a stop says nothing about the token when nothing was published",
+  "old": "sum_no_token_words || :; sum_pair_at_stop || :; inst_cred_pair_at_stop || :; EH_ON=1; eh_hook fail; exit \"$fail_code\"",
+  "new": "sum_pair_at_stop || :; inst_cred_pair_at_stop || :; EH_ON=1; eh_hook fail; exit \"$fail_code\"",
+  "fails": [
+   "IT-M77"
+  ]
+ },
+ {
+  "id": "IMM-513",
+  "file": "install-mac.sh",
+  "what": "the mint is never recorded as having run (a stop says 'no new token was made' although the server may have replaced it)",
+  "old": "MINT_CTR=1; MINT_RAN=1",
+  "new": "MINT_CTR=1",
+  "fails": [
+   "IT-M77"
+  ]
+ },
+ {
+  "id": "IMM-514",
+  "file": "install-mac.sh",
+  "what": "the reservation is released as soon as the token file is published (before the credential and the pair)",
+  "old": "  if rm -f -- \"$part\" 2>/dev/null; then MINT_PART=\"\"; else MINT_PART=\"\"; stop \"$EX_STAGE\" stage_left",
+  "new": "  mint_release || :\n  if rm -f -- \"$part\" 2>/dev/null; then MINT_PART=\"\"; else MINT_PART=\"\"; stop \"$EX_STAGE\" stage_left",
+  "fails": [
+   "IT-M70"
+  ]
+ },
+ {
+  "id": "IMM-515",
+  "file": "install-mac.sh",
+  "what": "step 2 of a reissue says 'not part of this build' (a reissue needs no prerequisites)",
+  "old": "elif [ \"$reissue\" -eq 1 ]; then sum_set 2 skipped \"not needed for a new token\"",
+  "new": "elif [ \"$reissue\" -eq 1 ]; then sum_set 2 skipped \"not part of this build\"",
+  "fails": [
+   "IT-M73"
+  ]
+ },
+ {
+  "id": "IMM-516",
+  "file": "install-mac.sh",
+  "what": "a release removes a reservation whose record names another process (a refused contender that gets a TERM removes the holder's)",
+  "old": "[ \"$mrl_p\" = \"$$\" ] || { MINT_RES=\"\"; return 0; }",
+  "new": ":",
+  "fails": [
+   "IT-M70"
+  ]
+ },
+ {
+  "id": "IMM-517",
+  "file": "install-mac.sh",
+  "what": "the reservation is claimed only AFTER its mkdir (a TERM between them leaves it behind)",
+  "old": "  MINT_RES=$mr_d   # claimed BEFORE the mkdir: a signal handled between the mkdir and a later assignment can still release it (identity-checked by its record); cleared at once when the mkdir is refused\n  if mkdir -m 700 \"$mr_d\" 2>/dev/null; then",
+  "new": "  if mkdir -m 700 \"$mr_d\" 2>/dev/null; then\n    MINT_RES=$mr_d",
+  "fails": [
+   "IT-M70"
+  ]
+ },
+ {
+  "id": "IMM-518",
+  "file": "install-mac.sh",
+  "what": "the full value of a shortened header word is not kept in the install log",
+  "old": "  log_line \"install: the header's values in full: version $is_ver; system $(sum_oneline \"$is_plat\")\"   # (cox W1-300c item 12) a header word is shortened on the screen; its full value stays in the install log\n",
+  "new": "",
+  "fails": [
+   "IT-M73"
+  ]
+ },
+ {
+  "id": "IMM-519",
+  "file": "install-mac.sh",
+  "what": "the shipped pair hook runs a program named by an environment variable",
+  "old": "sum_pair_hook() { :; }",
+  "new": "sum_pair_hook() { [ -z \"${PAIR_HOOK:-}\" ] || \"$PAIR_HOOK\" || :; }",
+  "fails": [
+   "IT-M78"
+  ]
+ },
+ {
+  "id": "IMM-520",
+  "file": "install-mac.sh",
+  "what": "the shipped account home follows an environment variable, not the directory service",
+  "old": "acct_dirsvc() { eval \"printf '%s' ~$1\"; }",
+  "new": "acct_dirsvc() { printf '%s' \"${ACCT_HOME:-$HOME}\"; }",
+  "fails": [
+   "IT-M78"
+  ]
+ },
+ {
+  "id": "IMM-522",
+  "file": "install-mac.sh",
+  "what": "a nested section inside the exit handler re-arms the EXITING traps (a signal during the release then ends the handler)",
+  "old": "sum_defer_end() { [ \"${EH_ON:-0}\" -eq 1 ] && return 0; trap 'eh_main_sig 129' HUP;",
+  "new": "sum_defer_end() { [ \"${EH_ON:-0}\" -eq 1 ] && { trap 'exit 129' HUP; trap 'exit 130' INT; trap 'exit 143' TERM; return 0; }; trap 'eh_main_sig 129' HUP;",
+  "fails": [
+   "IT-M79"
+  ]
+ },
+ {
+  "id": "IMM-523",
+  "file": "install-mac.sh",
+  "what": "a status-0 handler does not adopt the signal recorded during it (the run ends 0 although a signal ended it)",
+  "old": "  [ \"$eh_st\" -ne 0 ] || [ \"${EH_SIG:-0}\" -eq 0 ] || eh_st=$EH_SIG   # (cox W1-304a, W1-303c) the entry status stands; only a status-0 handler adopts the recorded signal (128+n)",
+  "new": "  :",
+  "fails": [
+   "IT-M79"
+  ]
+ },
+ {
+  "id": "IMM-524",
+  "file": "install-mac.sh",
+  "what": "the recorded signal replaces a non-zero entry status (a first TERM or the run's own failure loses its status to the second signal)",
+  "old": "  [ \"$eh_st\" -ne 0 ] || [ \"${EH_SIG:-0}\" -eq 0 ] || eh_st=$EH_SIG   # (cox W1-304a, W1-303c) the entry status stands; only a status-0 handler adopts the recorded signal (128+n)",
+  "new": "  [ \"${EH_SIG:-0}\" -eq 0 ] || eh_st=$EH_SIG",
+  "fails": [
+   "IT-M79"
+  ]
+ },
+ {
+  "id": "IMM-525",
+  "file": "install-mac.sh",
+  "what": "the main HUP, INT and TERM traps exit without marking the exit handler active (a second signal before the handler's first line skips it)",
+  "old": "  trap 'eh_main_sig 143' TERM\n}",
+  "new": "  trap 'exit 143' TERM\n}",
+  "fails": [
+   "IT-M80"
+  ]
+ },
+ {
+  "id": "IMM-526",
+  "file": "install-mac.sh",
+  "what": "fail does not mark the exit handler active before it exits (a signal at the handler's first line after the run's own failure skips it)",
+  "old": "sum_pair_at_stop || :; inst_cred_pair_at_stop || :; EH_ON=1; eh_hook fail; exit \"$fail_code\"; }",
+  "new": "sum_pair_at_stop || :; inst_cred_pair_at_stop || :; eh_hook fail; exit \"$fail_code\"; }",
+  "fails": [
+   "IT-M80"
+  ]
+ },
+ {
+  "id": "IMM-527",
+  "file": "install-mac.sh",
+  "what": "the normal end does not mark the exit handler active (a signal at the handler's first line after a good run skips it) (judged by the static probe IT-M82: no cell can place a signal in the shell's own step from exit into the EXIT action)",
+  "old": "EH_ON=1   # (cox W1-304b) the NORMAL end marks the exit handler active before the shell ends: a signal in the handler's first instructions is only recorded\n",
+  "new": "",
+  "fails": [
+   "IT-M82"
+  ]
+ },
+ {
+  "id": "IMM-528",
+  "file": "install-mac.sh",
+  "what": "the end of a --reissue-token does not mark the exit handler active (judged by the static probe IT-M82: no cell can place a signal in the shell's own step from exit into the EXIT action)",
+  "old": "  install_end reissue \"$new\"\n  EH_ON=1; exit 0",
+  "new": "  install_end reissue \"$new\"\n  exit 0",
+  "fails": [
+   "IT-M82"
+  ]
+ },
+ {
+  "id": "IMM-529",
+  "file": "install-mac.sh",
+  "what": "the traps are not re-armed after the last cleanup (a signal after the adoption is recorded and lost: a status-0 run exits 0)",
+  "old": "  if [ \"$eh_st\" -ne 0 ]; then trap \"exit $eh_st\" HUP INT TERM; else trap 'exit 129' HUP; trap 'exit 130' INT; trap 'exit 143' TERM; fi\n  eh_hook mid",
+  "new": "  eh_hook mid",
+  "fails": [
+   "IT-M80"
+  ]
+ },
+ {
+  "id": "IMM-530",
+  "file": "install-mac.sh",
+  "what": "the recorded signal is adopted BEFORE the traps are re-armed (a signal between the two is recorded after the adoption and lost)",
+  "old": "  if [ \"$eh_st\" -ne 0 ]; then trap \"exit $eh_st\" HUP INT TERM; else trap 'exit 129' HUP; trap 'exit 130' INT; trap 'exit 143' TERM; fi\n  eh_hook mid\n  [ \"$eh_st\" -ne 0 ] || [ \"${EH_SIG:-0}\" -eq 0 ] || eh_st=$EH_SIG   # (cox W1-304a, W1-303c) the entry status stands; only a status-0 handler adopts the recorded signal (128+n)\n",
+  "new": "  [ \"$eh_st\" -ne 0 ] || [ \"${EH_SIG:-0}\" -eq 0 ] || eh_st=$EH_SIG   # (cox W1-304a, W1-303c) the entry status stands; only a status-0 handler adopts the recorded signal (128+n)\n  eh_hook mid\n  if [ \"$eh_st\" -ne 0 ]; then trap \"exit $eh_st\" HUP INT TERM; else trap 'exit 129' HUP; trap 'exit 130' INT; trap 'exit 143' TERM; fi\n",
+  "fails": [
+   "IT-M80"
+  ]
+ },
+ {
+  "id": "IMM-531",
+  "file": "install-mac.sh",
+  "what": "the re-armed traps of a run that failed with its own cause end it with the signal's status instead of its own",
+  "old": "if [ \"$eh_st\" -ne 0 ]; then trap \"exit $eh_st\" HUP INT TERM; else",
+  "new": "if [ \"$eh_st\" -ne 0 ]; then trap 'exit 143' HUP INT TERM; else",
+  "fails": [
+   "IT-M80"
+  ]
+ },
+ {
+  "id": "IMM-532",
+  "file": "install-mac.sh",
+  "what": "sum_defer_end restores LITERAL exit traps, independently of arm_traps (the head window reopens after any summary pair)",
+  "old": "sum_defer_end() { [ \"${EH_ON:-0}\" -eq 1 ] && return 0; trap 'eh_main_sig 129' HUP; trap 'eh_main_sig 130' INT; trap 'eh_main_sig 143' TERM;",
+  "new": "sum_defer_end() { [ \"${EH_ON:-0}\" -eq 1 ] && return 0; trap 'exit 129' HUP; trap 'exit 130' INT; trap 'exit 143' TERM;",
+  "fails": [
+   "IT-M80"
+  ]
+ },
+ {
+  "id": "IMM-533",
+  "file": "install-mac.sh",
+  "what": "the EXIT trap's action does not mark the handler active first (a signal at the handler's first line after an errexit end ends the run by the signal's status)",
+  "old": "  trap 'eh_st=$? EH_ON=1; exit_handler' EXIT",
+  "new": "  trap 'eh_st=$?; exit_handler' EXIT",
+  "fails": [
+   "IT-M80"
+  ]
+ },
+ {
+  "id": "IMM-534",
+  "file": "install-mac.sh",
+  "what": "the --check path's HUP, INT and TERM traps exit directly (a second signal while it ends its probe skips the rest: the answer file stays)",
+  "old": "  trap 'ce_st=$? EH_ON=1; check_exit' EXIT   # (cox W1-303h) the mark is the FIRST simple command of the action\n  trap 'eh_main_sig 129' HUP\n  trap 'eh_main_sig 130' INT\n  trap 'eh_main_sig 143' TERM\n",
+  "new": "  trap 'ce_st=$? EH_ON=1; check_exit' EXIT   # (cox W1-303h) the mark is the FIRST simple command of the action\n  trap 'exit 129' HUP\n  trap 'exit 130' INT\n  trap 'exit 143' TERM\n",
+  "fails": [
+   "IT-M81"
+  ]
+ },
+ {
+  "id": "IMM-535",
+  "file": "install-mac.sh",
+  "what": "a symbolic link is accepted as a credential file for the sign-in (the link's own mode can read 0600 on macOS, so only the link test refuses it)",
+  "old": "{ [ -f \"$sc_f\" ] && [ ! -L \"$sc_f\" ]; } || continue",
+  "new": "{ [ -f \"$sc_f\" ]; } || continue",
+  "fails": [
+   "IT-M76"
+  ]
+ },
+ {
+  "id": "IMM-536",
+  "file": "install-mac.sh",
+  "what": "the sign-in's bearer is sent whatever the gate says (the gate result is ignored): the credential gate cell IT-M83 and the docker-port stall case of IT-M58 both see a bearer sent",
+  "old": "    if sum_port_ours; then\n",
+  "new": "    if true; then\n",
+  "fails": [
+   "IT-M83",
+   "IT-M58"
+  ]
+ },
+ {
+  "id": "IMM-537",
+  "file": "install-mac.sh",
+  "what": "the gate does not ask the containers' state or health (only the published port)",
+  "old": "    { pq_inspect '{{.State.Status}} {{.State.Health.Status}}' \"$spo_c\" && [ \"$PQ_OUTTXT\" = \"running healthy\" ]; } || return 1   # RUNNING and healthy: a stopped container can keep a healthy-looking health field\n",
+  "new": "    :\n",
+  "fails": [
+   "IT-M83"
+  ]
+ },
+ {
+  "id": "IMM-538",
+  "file": "install-mac.sh",
+  "what": "the gate does not compare the published port with this one (any answer passes)",
+  "old": "    [ \"$spo_l\" = \"127.0.0.1:$port\" ] || { IFS=$spo_old; return 1; }\n",
+  "new": "    :\n",
+  "fails": [
+   "IT-M83"
+  ]
+ },
+ {
+  "id": "IMM-539",
+  "file": "install-mac.sh",
+  "what": "the gate accepts an EMPTY docker port answer",
+  "old": "  [ \"$spo_any\" = 1 ]\n}\n",
+  "new": "  :\n}\n",
+  "fails": [
+   "IT-M83"
+  ]
+ },
+ {
+  "id": "IMM-540",
+  "file": "install-mac.sh",
+  "what": "a refusal by the gate is silent: the sign-in line says 'status 000' and not that nothing was sent",
+  "old": "    else SUM_NOSEND=1; fi",
+  "new": "    else :; fi",
+  "fails": [
+   "IT-M83"
+  ]
+ },
+ {
+  "id": "IMM-541",
+  "file": "install-mac.sh",
+  "what": "the gate asks only the server container's health, not the database's",
+  "old": "  for spo_c in cv2-s5-db cv2-s5-server; do\n",
+  "new": "  for spo_c in cv2-s5-server; do\n",
+  "fails": [
+   "IT-M83"
+  ]
+ },
+ {
+  "id": "IMM-542",
+  "file": "install-mac.sh",
+  "what": "the gate does not require the container to be RUNNING (a stopped container with a healthy-looking health field passes)",
+  "old": "\"$spo_c\" && [ \"$PQ_OUTTXT\" = \"running healthy\" ]; } || return 1",
+  "new": "\"$spo_c\" && [ \"${PQ_OUTTXT#* }\" = healthy ]; } || return 1",
+  "fails": [
+   "IT-M83"
+  ]
+ },
+ {
+  "id": "IMM-543",
+  "file": "install-mac.sh",
+  "what": "the exit handler does not ignore SIGPIPE (a write to a stdout pipe whose reader has gone ends the handler before the reservation is released)",
+  "old": "  trap '' PIPE   # (hale HALE-M1-01) the FIRST statement of the handler: a write to a stdout pipe whose reader has gone then fails with EPIPE (every '|| :' takes it) instead of ending the shell by SIGPIPE before mint_release; handler-only, so no pipeline of the run changes\n",
+  "new": "  :\n",
+  "fails": [
+   "IT-M84"
+  ]
+ },
+ {
+  "id": "IMM-544",
+  "file": "install-mac.sh",
+  "what": "a failed or stalled removal of the server's token copy inside the exit handler is silent again (HALE-M1-02: the warning of token_copy_drop is not given)",
+  "old": ">/dev/null 2>&1; } || warn \"the temporary copy of the token in the server container could not be removed (it lives only as long as the container)\" || :; fi",
+  "new": ">/dev/null 2>&1; } || :; fi",
+  "fails": [
+   "IT-M84"
+  ]
+ },
+ {
+  "id": "IMM-545",
+  "file": "install-mac.sh",
+  "what": "the container copy of the token is not dropped in the failure branch (the bootstrap, the copy or an empty copy) before the removal of the partial file (the Linux survivor IM-491 on the Mac)",
+  "old": "    token_copy_drop   # cox ccd83501: FIRST, so a partial file that cannot be removed (the token_left stop just below) no longer leaves the container copy behind\n",
+  "new": "    :\n",
+  "fails": [
+   "IT-M07b"
+  ]
+ },
+ {
+  "id": "IMM-546",
+  "file": "install-mac.sh",
+  "what": "the container copy of the token is not dropped before the removal of the partial file when the token file cannot be made private",
+  "old": "chmod 600 \"$part\" || { token_copy_drop; rm -f \"$part\" ||",
+  "new": "chmod 600 \"$part\" || { rm -f \"$part\" ||",
+  "fails": [
+   "IT-M07b"
+  ]
+ },
+ {
+  "id": "IMM-547",
+  "file": "install-mac.sh",
+  "what": "the container copy of the token is not dropped before the removal of the partial file when the identity of the new file cannot be read",
+  "old": "[ -n \"$SUM_TOKEN_INODE\" ] || { token_copy_drop; rm -f \"$part\" 2>/dev/null || :;",
+  "new": "[ -n \"$SUM_TOKEN_INODE\" ] || { rm -f \"$part\" 2>/dev/null || :;",
+  "fails": [
+   "IT-M07b"
+  ]
+ },
+ {
+  "id": "IMM-548",
+  "file": "install-mac.sh",
+  "what": "the container copy of the token is not dropped before the removal of the partial file when the no-replace link finds the name taken",
+  "old": "    token_copy_drop; rm -f \"$part\" || stop \"$EX_WORKER\" token_left \"$part\" \"a sign-in file of this name appeared",
+  "new": "    rm -f \"$part\" || stop \"$EX_WORKER\" token_left \"$part\" \"a sign-in file of this name appeared",
+  "fails": [
+   "IT-M07b"
+  ]
+ },
+ {
+  "id": "IMM-549",
+  "file": "install-mac.sh",
+  "what": "the exit handler's print of an unknown step status is not guarded (a closed stderr ends the handler under errexit before its cleanup: the Linux survivor IM-458 on the Mac)",
+  "old": "printf 'install: %s ended with status %s, which the installer does not know\\n' \"$cur_step\" \"$eh_st\" >&2 || :",
+  "new": "printf 'install: %s ended with status %s, which the installer does not know\\n' \"$cur_step\" \"$eh_st\" >&2",
+  "fails": [
+   "IT-M85"
+  ]
+ },
+ {
+  "id": "IMM-550",
+  "file": "install-mac.sh",
+  "what": "the exit handler's message for an unknown step status (msg step_status, which prints its problem and fix lines to stderr) is not guarded (a closed stderr ends the handler under errexit before its cleanup: the Linux survivor IM-458 on the Mac)",
+  "old": "        msg step_status \"$cur_step $eh_st\" || :\n",
+  "new": "        msg step_status \"$cur_step $eh_st\"\n",
+  "fails": [
+   "IT-M85"
+  ]
+ },
+ {
+  "id": "IMM-551",
+  "file": "install-prereq.sh",
+  "what": "the look's docker info (prereq_look, the live probe: ONE bounded call) runs under a bound of 99999 seconds (a stalled daemon is not cut off by CORTEX_DOCKER_PROBE)",
+  "old": "  if [ -n \"$DOCKER_BIN\" ] && pq_out \"${CORTEX_DOCKER_PROBE:-15}\" \"$DOCKER_BIN\" info; then pl_ans=1;",
+  "new": "  if [ -n \"$DOCKER_BIN\" ] && pq_out 99999 \"$DOCKER_BIN\" info; then pl_ans=1;",
+  "fails": [
+   "IT-M53"
+  ]
+ },
+ {
+  "id": "IMM-552",
+  "file": "install-mac.sh",
+  "what": "the summary's Containers line counts a container by its health field alone again (an exited container whose health field still says healthy is counted up)",
+  "old": "    if pq_inspect '{{.State.Status}} {{.State.Health.Status}}' \"$is_c\" && [ \"$PQ_OUTTXT\" = \"running healthy\" ]; then is_up=$((is_up + 1)); fi   # (bounded: mike D176-MIKE-16)\n",
+  "new": "    if pq_inspect '{{.State.Health.Status}}' \"$is_c\" && [ \"$PQ_OUTTXT\" = healthy ]; then is_up=$((is_up + 1)); fi   # (bounded: mike D176-MIKE-16)\n",
+  "fails": [
+   "IT-M86"
+  ]
+ },
+ {
+  "id": "IMM-553",
+  "file": "install-mac.sh",
+  "what": "the finished-install check counts a container by its health field alone again (a second run takes an install whose server has exited for the finished one)",
+  "old": "    { pq_inspect '{{.State.Status}} {{.State.Health.Status}}' \"$inf_c\" && [ \"$PQ_OUTTXT\" = \"running healthy\" ]; } || return 1   # (bounded: mike D176-MIKE-16)\n",
+  "new": "    { pq_inspect '{{.State.Health.Status}}' \"$inf_c\" && [ \"$PQ_OUTTXT\" = healthy ]; } || return 1   # (bounded: mike D176-MIKE-16)\n",
+  "fails": [
+   "IT-M86"
+  ]
+ },
+ {
+  "id": "IMM-554",
+  "file": "install-mac.sh",
+  "what": "the failing Containers line says '1 of 2 healthy' again (the word running is dropped from its detail)",
+  "old": "else is_cl=$(sum_line \"Containers\" \"FAILED\" \"$is_up of $is_all running, healthy\")",
+  "new": "else is_cl=$(sum_line \"Containers\" \"FAILED\" \"$is_up of $is_all healthy\")",
+  "fails": [
+   "IT-M86"
+  ]
+ },
+ {
+  "id": "IMM-555",
+  "file": "install-mac.sh",
+  "what": "the warning about a non-private token file is gone",
+  "old": "  [ \"$tnw_n\" -eq 0 ] || warn \"$tnw_what of lead $lead in $home_dir can be read by group or others; $tnw_it not used or shown. Remove $tnw_rm and run --reissue-token for a new credential.\"\n",
+  "new": "  :\n",
+  "fails": [
+   "IT-M87"
+  ]
+ },
+ {
+  "id": "IMM-556",
+  "file": "install-mac.sh",
+  "what": "the warning names the file instead of the home",
+  "old": "  [ \"$tnw_n\" -eq 0 ] || warn \"$tnw_what of lead $lead in $home_dir can be read by group or others; $tnw_it not used or shown. Remove $tnw_rm and run --reissue-token for a new credential.\"\n",
+  "new": "  [ \"$tnw_n\" -eq 0 ] || warn \"$tnw_what of lead $lead $tnw_f can be read by group or others; $tnw_it not used or shown. Remove $tnw_rm and run --reissue-token for a new credential.\"\n",
+  "fails": [
+   "IT-M87"
+  ]
+ },
+ {
+  "id": "IMM-557",
+  "file": "install-mac.sh",
+  "what": "a private token file is counted as non-private (the mode test is inverted)",
+  "old": "    case $tnw_m in [0-7]00) ;; [0-7][0-7][0-7]) tnw_n=$((tnw_n + 1)) ;; esac\n",
+  "new": "    case $tnw_m in [0-7]00) tnw_n=$((tnw_n + 1)) ;; esac\n",
+  "fails": [
+   "IT-M87"
+  ]
+ },
+ {
+  "id": "IMM-558",
+  "file": "install-mac.sh",
+  "what": "any label is accepted for the installation credential",
+  "old": "  case $inst_cred_label in kos|nuvo) ;; *) inst_cred_usage 'the label must be kos or nuvo' ;; esac\n",
+  "new": "  :\n",
+  "fails": [
+   "IT-M88"
+  ]
+ },
+ {
+  "id": "IMM-559",
+  "file": "install-mac.sh",
+  "what": "the operator's alphabet is not checked (a space, a semicolon or a command substitution passes)",
+  "old": "  case $inst_cred_operator in ''|*[!ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-]*) inst_cred_usage '--operator must be 1 to 64 letters, digits, _ or - (your login name is the default when it is such a name)' ;; esac\n",
+  "new": "  :\n",
+  "fails": [
+   "IT-M88"
+  ]
+ },
+ {
+  "id": "IMM-560",
+  "file": "install-mac.sh",
+  "what": "the operator's length bound of 64 is not checked",
+  "old": "  [ \"${#inst_cred_operator}\" -le 64 ] || inst_cred_usage '--operator must be 1 to 64 letters, digits, _ or - (your login name is the default when it is such a name)'\n",
+  "new": "  :\n",
+  "fails": [
+   "IT-M88"
+  ]
+ },
+ {
+  "id": "IMM-561",
+  "file": "install-mac.sh",
+  "what": "root is not refused for the installation credential",
+  "old": "  [ \"$(id -u 2>/dev/null)\" != 0 ] || inst_cred_usage 'run as a normal user, not root'\n",
+  "new": "  :\n",
+  "fails": [
+   "IT-M88"
+  ]
+ },
+ {
+  "id": "IMM-562",
+  "file": "install-mac.sh",
+  "what": "the installation credential is accepted with --reissue-token or --check",
+  "old": "  { [ \"$reissue\" -eq 0 ] && [ \"$check_only\" -eq 0 ]; } || inst_cred_usage 'it cannot be combined with --reissue-token or --check'\n",
+  "new": "  :\n",
+  "fails": [
+   "IT-M88"
+  ]
+ },
+ {
+  "id": "IMM-563",
+  "file": "install-mac.sh",
+  "what": "--no-start is not refused with the installation credential",
+  "old": "  [ \"$start\" -eq 1 ] || inst_cred_usage 'it needs the stack to start: not with --no-start'\n",
+  "new": "  :\n",
+  "fails": [
+   "IT-M88"
+  ]
+ },
+ {
+  "id": "IMM-564",
+  "file": "install-mac.sh",
+  "what": "the login name is not the default operator (the operator is then always required)",
+  "old": "  if [ \"$inst_cred_op_given\" != 1 ]; then inst_cred_operator=$(id -un 2>/dev/null) || inst_cred_operator=''; fi\n",
+  "new": "  :\n",
+  "fails": [
+   "IT-M88"
+  ]
+ },
+ {
+  "id": "IMM-565",
+  "file": "install-mac.sh",
+  "what": "--operator without --installation-credential is accepted",
+  "old": "  [ \"$inst_cred_given\" = 1 ] || inst_cred_usage '--operator is only for --installation-credential'\n",
+  "new": "  :\n",
+  "fails": [
+   "IT-M88"
+  ]
+ },
+ {
+  "id": "IMM-566",
+  "file": "install-mac.sh",
+  "what": "the installer takes the caller's environment for its four installation credential option variables (each keeps a value the caller gave: no longer reset from argv only). Rework 13: the first form deleted the line, so an unset name under set -eu broke the WHOLE suite (a broken mutant, not a judged one: the Linux twin IM-808 showed it)",
+  "old": "inst_cred_label='' inst_cred_operator='' inst_cred_given=0 inst_cred_op_given=0\n",
+  "new": "inst_cred_label=${inst_cred_label:-} inst_cred_operator=${inst_cred_operator:-} inst_cred_given=${inst_cred_given:-0} inst_cred_op_given=${inst_cred_op_given:-0}\n",
+  "fails": [
+   "IT-M88"
+  ]
+ },
+ {
+  "id": "IMM-567",
+  "file": "install-mac.sh",
+  "what": "the pre-clean of the in-container name is gone (a planted link makes the core refuse)",
+  "old": "  inst_cred_ctr_rm || :   # the PRE-CLEAN of a stale copy (and of a planted link), by the exact name, masked on purpose: a container that is not there fails the call below\n",
+  "new": "  :\n",
+  "fails": [
+   "IT-M93"
+  ]
+ },
+ {
+  "id": "IMM-568",
+  "file": "install-mac.sh",
+  "what": "the issue call carries another reason key than install.issue_credential",
+  "old": "--reason install.issue_credential --token-file",
+  "new": "--reason install.issue --token-file",
+  "fails": [
+   "IT-M89"
+  ]
+ },
+ {
+  "id": "IMM-569",
+  "file": "install-mac.sh",
+  "what": "the operator is not passed to the core",
+  "old": " --operator \"$inst_cred_operator\" --reason install.issue_credential",
+  "new": " --reason install.issue_credential",
+  "fails": [
+   "IT-M89",
+   "IT-M93"
+  ]
+ },
+ {
+  "id": "IMM-570",
+  "file": "install-mac.sh",
+  "what": "the core's captured output is printed (the value reaches the terminal)",
+  "old": "  inst_cred_out=''\n  return 1\n",
+  "new": "  printf '%s\\n' \"$inst_cred_out\"\n  return 1\n",
+  "fails": [
+   "IT-M90"
+  ]
+ },
+ {
+  "id": "IMM-571",
+  "file": "install-mac.sh",
+  "what": "the new credential is not probed (the probe after the mint is gone)",
+  "old": "  inst_cred_probe_rc=0; inst_cred_probe \"$inst_cred_file\" || inst_cred_probe_rc=$?   # the new credential: tested before it is called ok\n",
+  "new": "  inst_cred_probe_rc=0\n",
+  "fails": [
+   "IT-M89"
+  ]
+ },
+ {
+  "id": "IMM-572",
+  "file": "install-mac.sh",
+  "what": "a 401 on the present file is taken as 'already issued'",
+  "old": "      2) stop \"$EX_WORKER\" inst_cred_invalid '' 'the installation credential in the home was refused by the server' ;;\n",
+  "new": "      2) sum_set 9 ok \"already issued\" ;;\n",
+  "fails": [
+   "IT-M91"
+  ]
+ },
+ {
+  "id": "IMM-573",
+  "file": "install-mac.sh",
+  "what": "a core answer 'a credential exists' is a failure, not a skip",
+  "old": "      inst_cred_skip=1; return 0\n",
+  "new": "",
+  "fails": [
+   "IT-M91"
+  ]
+ },
+ {
+  "id": "IMM-574",
+  "file": "install-mac.sh",
+  "what": "the gate before the probe of a present file is gone",
+  "old": "    sum_port_ours || stop \"$EX_WORKER\" inst_cred_gate '' 'the server is not running healthy on the expected port; the installation credential was not tested'\n",
+  "new": "    :\n",
+  "fails": [
+   "IT-M91"
+  ]
+ },
+ {
+  "id": "IMM-575",
+  "file": "install-mac.sh",
+  "what": "the gate before the probe of a new credential is gone",
+  "old": "  sum_port_ours || stop \"$EX_WORKER\" inst_cred_gate '' 'the server is not running healthy on the expected port; the new installation credential was not tested (its file is in the home)'   # the gate again before the probe of a NEW credential\n",
+  "new": "  :\n",
+  "fails": [
+   "IT-M92"
+  ]
+ },
+ {
+  "id": "IMM-576",
+  "file": "install-mac.sh",
+  "what": "a present file readable by group is not refused by the step (it reaches the probe)",
+  "old": "    [ \"$inst_cred_priv\" = 1 ] || stop \"$EX_WORKER\" inst_cred_not_private '' 'the existing installation credential file is not a private regular file of yours; it was not sent anywhere'\n",
+  "new": "    :\n",
+  "fails": [
+   "IT-M91"
+  ]
+ },
+ {
+  "id": "IMM-577",
+  "file": "install-mac.sh",
+  "what": "a value that does not start with ctx2_ is accepted as the credential",
+  "old": "  case $inst_cred_v in ctx2_*) ;; *) inst_cred_v=''; return 1 ;; esac\n",
+  "new": "  :\n",
+  "fails": [
+   "IT-M90"
+  ]
+ },
+ {
+  "id": "IMM-578",
+  "file": "install-mac.sh",
+  "what": "a finished install swallows the installation credential option",
+  "old": "[ \"$inst_cred_given\" -eq 0 ] && install_finished",
+  "new": "install_finished",
+  "fails": [
+   "IT-M94"
+  ]
+ },
+ {
+  "id": "IMM-579",
+  "file": "install-mac.sh",
+  "what": "the installation credential step is never called",
+  "old": "[ \"$inst_cred_given\" != 1 ] || inst_cred_step   # (0.2.3 H4) the installation credential, after the lead's token, inside the mint reservation's window\n",
+  "new": ":\n",
+  "fails": [
+   "IT-M89"
+  ]
+ },
+ {
+  "id": "IMM-580",
+  "file": "install-mac.sh",
+  "what": "the copy in the container is not removed after the publication",
+  "old": "  inst_cred_copy_drop || stop \"$EX_WORKER\" inst_cred_copy_left",
+  "new": "  true || stop \"$EX_WORKER\" inst_cred_copy_left",
+  "fails": [
+   "IT-M89"
+  ]
+ },
+ {
+  "id": "IMM-581",
+  "file": "install-mac.sh",
+  "what": "the copy in the container is not removed AT ONCE after a failed copy-out (only the exit handler, after the stop's problem line, removes it)",
+  "old": "  if [ -n \"$inst_cred_reason\" ]; then\n    inst_cred_copy_drop || :\n",
+  "new": "  if [ -n \"$inst_cred_reason\" ]; then\n",
+  "fails": [
+   "IT-M90"
+  ]
+ },
+ {
+  "id": "IMM-582",
+  "file": "install-mac.sh",
+  "what": "the installation credential file is reported as a stray of the home (it is not a known name)",
+  "old": "|installation.kos.token|installation.nuvo.token|installation.kos.token.shown|installation.nuvo.token.shown) ;;",
+  "new": ") ;;",
+  "fails": [
+   "IT-M89"
+  ]
+ },
+ {
+  "id": "IMM-583",
+  "file": "install-mac.sh",
+  "what": "the credential read from the stage is assigned to an exported name (inst_cred_v is not unset before it is read)",
+  "old": "  unset inst_cred_v   # (0.2.3 H4 rework, H4-R1) before the value is read: never an exported name\n",
+  "new": "  :\n",
+  "fails": [
+   "IT-M95"
+  ]
+ },
+ {
+  "id": "IMM-584",
+  "file": "install-mac.sh",
+  "what": "the core's captured output is assigned to an exported name (inst_cred_out is not unset before the capture)",
+  "old": "  unset inst_cred_out   # (0.2.3 H4 rework, H4-R1) before the capture: never an exported name\n",
+  "new": "  :\n",
+  "fails": [
+   "IT-M95"
+  ]
+ },
+ {
+  "id": "IMM-585",
+  "file": "install-mac.sh",
+  "what": "the probe's bearer and answer are assigned to exported names (inst_cred_secret and inst_cred_reply are not unset first)",
+  "old": "  unset inst_cred_secret inst_cred_reply\n",
+  "new": "  :\n",
+  "fails": [
+   "IT-M95"
+  ]
+ },
+ {
+  "id": "IMM-586",
+  "file": "install-mac.sh",
+  "what": "the value check validates only the first line of the stage (a value followed by a newline and a tail is published)",
+  "old": "  inst_cred_oneline \"$1\" \"${#inst_cred_v}\" || { inst_cred_v=''; return 1; }\n",
+  "new": "  :\n",
+  "fails": [
+   "IT-M96"
+  ]
+ },
+ {
+  "id": "IMM-587",
+  "file": "install-mac.sh",
+  "what": "the probe validates only the first line of the file (a tail planted after the value is sent to the server)",
+  "old": "  inst_cred_oneline \"$1\" \"${#inst_cred_secret}\" || exit 1\n",
+  "new": "  :\n",
+  "fails": [
+   "IT-M96"
+  ]
+ },
+ {
+  "id": "IMM-588",
+  "file": "install-mac.sh",
+  "what": "the skip is reported as 'already issued'",
+  "old": "    sum_set 9 skipped \"exists on the server; no file here\"\n",
+  "new": "    sum_set 9 ok \"already issued\"\n",
+  "fails": [
+   "IT-M91"
+  ]
+ },
+ {
+  "id": "IMM-589",
+  "file": "install-mac.sh",
+  "what": "the skip leaves no warning on stderr",
+  "old": "    warn \"a credential for $inst_cred_label exists on the server and no file of it is present in $home_dir; this installer did not make it and cannot say who holds it. $inst_cred_skip_words\"\n",
+  "new": "",
+  "fails": [
+   "IT-M91"
+  ]
+ },
+ {
+  "id": "IMM-590",
+  "file": "install-mac.sh",
+  "what": "the summary note of the skip does not carry the sentence about KOS's custody and the reissue",
+  "old": "    inst_cred_note=$inst_cred_skip_words\n",
+  "new": "    inst_cred_note='A credential for kos exists on the server and no file of it is here.'\n",
+  "fails": [
+   "IT-M91"
+  ]
+ },
+ {
+  "id": "IMM-591",
+  "file": "install-mac.sh",
+  "what": "the warning on stderr of the skip does not carry the sentence about KOS's custody and the reissue (only the summary note does)",
+  "old": "cannot say who holds it. $inst_cred_skip_words\"\n",
+  "new": "cannot say who holds it.\"\n",
+  "fails": [
+   "IT-M91"
+  ]
+ },
+ {
+  "id": "IMM-592",
+  "file": "install-mac.sh",
+  "what": "the installation credential is never displayed (the end is not called)",
+  "old": "[ \"$inst_cred_published\" != 1 ] || inst_cred_end   # (0.2.3 H4) the installation credential's display and pair, after the lead's\n",
+  "new": ":\n",
+  "fails": [
+   "IT-M97",
+   "IT-M98"
+  ]
+ },
+ {
+  "id": "IMM-593",
+  "file": "install-mac.sh",
+  "what": "the installation credential's block loses the custody sentence (KOS's installer moves it into root custody and rotates it)",
+  "old": "    printf '   %s'\"'\"'s installer moves this credential into its own root custody and\\n' \"$ic_up\"\n",
+  "new": "",
+  "fails": [
+   "IT-M97"
+  ]
+ },
+ {
+  "id": "IMM-594",
+  "file": "install-mac.sh",
+  "what": "the block says the credential is valid for all projects",
+  "old": "    printf '   This credential creates and manages %s'\"'\"'s own projects in this Cortex.\\n' \"$ic_up\"\n",
+  "new": "    printf '   This credential is valid for all projects of %s.\\n' \"$ic_up\"\n",
+  "fails": [
+   "IT-M97"
+  ]
+ },
+ {
+  "id": "IMM-595",
+  "file": "install-mac.sh",
+  "what": "the installation credential is written to the terminal twice",
+  "old": "    printf '%s\\n' \"$inst_cred_v\"\n",
+  "new": "    printf '%s\\n' \"$inst_cred_v\"\n    printf '%s\\n' \"$inst_cred_v\"\n",
+  "fails": [
+   "IT-M97"
+  ]
+ },
+ {
+  "id": "IMM-596",
+  "file": "install-mac.sh",
+  "what": "the display marker of the installation credential is not written (it is shown again by the next run)",
+  "old": "    ic_wr=0; inst_cred_marker_write \"$inst_cred_dest\" \"$inst_cred_idv\" || ic_wr=$?\n",
+  "new": "    ic_wr=0\n",
+  "fails": [
+   "IT-M97"
+  ]
+ },
+ {
+  "id": "IMM-597",
+  "file": "install-mac.sh",
+  "what": "--no-show-credentials is ignored for the installation credential",
+  "old": "  elif [ \"$show_cred\" -ne 1 ]; then\n    say \" Installation credential not shown: --no-show-credentials. Read the private file below.\"; inst_cred_pair\n",
+  "new": "  elif false; then\n    say \" Installation credential not shown: --no-show-credentials. Read the private file below.\"; inst_cred_pair\n",
+  "fails": [
+   "IT-M98"
+  ]
+ },
+ {
+  "id": "IMM-598",
+  "file": "install-mac.sh",
+  "what": "the installation credential is shown although there is no terminal (the terminal is not asked for)",
+  "old": "  elif ! sum_tty_open; then\n    say \" Installation credential not shown: no terminal. Read the private file below.\"; inst_cred_pair\n",
+  "new": "  elif false; then\n    say \" Installation credential not shown: no terminal. Read the private file below.\"; inst_cred_pair\n",
+  "fails": [
+   "IT-M98"
+  ]
+ },
+ {
+  "id": "IMM-599",
+  "file": "install-mac.sh",
+  "what": "the exit handler does not run the installation credential's abort accounting",
+  "old": "sum_pair_at_stop || :; inst_cred_pair_at_stop || :; fi",
+  "new": "sum_pair_at_stop || :; fi",
+  "fails": [
+   "IT-M101"
+  ]
+ },
+ {
+  "id": "IMM-600",
+  "file": "install-mac.sh",
+  "what": "the abort decides 'published' by the flag only (a signal between the link and the flag leaves the file unnamed and says it may not exist)",
+  "old": "  if [ -n \"${inst_cred_file_id:-}\" ] && [ -n \"${inst_cred_dest:-}\" ] && [ -f \"$inst_cred_dest\" ]",
+  "new": "  if [ \"${inst_cred_published:-0}\" = 1 ] && [ -n \"${inst_cred_file_id:-}\" ] && [ -n \"${inst_cred_dest:-}\" ] && [ -f \"$inst_cred_dest\" ]",
+  "fails": [
+   "IT-M102"
+  ]
+ },
+ {
+  "id": "IMM-601",
+  "file": "install-mac.sh",
+  "what": "the abort sentence 'may exist on the server without its file' is said once per call (three times on a stop) instead of once",
+  "old": "  [ \"${inst_cred_said:-0}\" != 1 ] || return 0\n",
+  "new": "",
+  "fails": [
+   "IT-M100"
+  ]
+ },
+ {
+  "id": "IMM-602",
+  "file": "install-mac.sh",
+  "what": "the abort never says that a credential may exist without its file (the core was never recorded as asked)",
+  "old": "  [ \"${inst_cred_ran:-0}\" = 1 ] || return 0\n",
+  "new": "  return 0\n",
+  "fails": [
+   "IT-M101"
+  ]
+ },
+ {
+  "id": "IMM-603",
+  "file": "install-mac.sh",
+  "what": "the installation pair is never marked as printed (the exit handler prints it a second time after the failing summary's stop)",
+  "old": "  inst_cred_pair_done=1\n",
+  "new": "  :\n",
+  "fails": [
+   "IT-M100"
+  ]
+ },
+ {
+  "id": "IMM-604",
+  "file": "install-mac.sh",
+  "what": "the core's refusal is matched as a SUBSTRING again (rework 13: only the agreed record counts: exit 1 and stderr exactly one closed name; a name inside a longer text is an unknown failure)",
+  "old": "    case $inst_cred_out in\n      installation_credential_exists|lingering_off|output_not_private|operator_invalid|reason_not_allowed) inst_cred_name=$inst_cred_out ;;\n    esac\n",
+  "new": "    for inst_cred_n in installation_credential_exists lingering_off output_not_private operator_invalid reason_not_allowed; do\n      case $inst_cred_out in *\"$inst_cred_n\"*) inst_cred_name=$inst_cred_n; break ;; esac\n    done\n",
+  "fails": [
+   "IT-M90"
+  ]
+ },
+ {
+  "id": "IMM-605",
+  "file": "install-mac.sh",
+  "what": "the core's stdout is read again (it is merged with stderr): a closed name on stdout, the wrong channel, counts, and an exists name there becomes a SKIP",
+  "old": "2>&1 >/dev/null) || inst_cred_core_rc=$?",
+  "new": "2>&1) || inst_cred_core_rc=$?",
+  "fails": [
+   "IT-M90"
+  ]
+ },
+ {
+  "id": "IMM-606",
+  "file": "install-mac.sh",
+  "what": "the core's exit status is not checked (a closed name on stderr with any other status, docker's own 125 to 127 included, counts as the core's refusal)",
+  "old": "  if [ \"$inst_cred_core_rc\" = 1 ]; then\n    case $inst_cred_out in\n",
+  "new": "  if :; then\n    case $inst_cred_out in\n",
+  "fails": [
+   "IT-M90"
+  ]
+ },
+ {
+  "id": "IMM-607",
+  "file": "install-mac.sh",
+  "what": "the success path takes a failed removal of the container copy for a success (the typed stop inst_cred_copy_left is not taken; only the warning is said)",
+  "old": "  inst_cred_copy_drop || stop \"$EX_WORKER\" inst_cred_copy_left",
+  "new": "  inst_cred_copy_drop || : # \"$EX_WORKER\" inst_cred_copy_left",
+  "fails": [
+   "IT-M89",
+   "IT-M103"
+  ]
+ },
+ {
+  "id": "IMM-608",
+  "file": "install-mac.sh",
+  "what": "a failed removal of the container copy marks the copy as done (the exit handler never tries again)",
+  "old": "  if inst_cred_ctr_rm; then\n    inst_cred_copy_done=1\n    return 0\n  fi\n",
+  "new": "  inst_cred_copy_done=1\n  if inst_cred_ctr_rm; then\n    return 0\n  fi\n",
+  "fails": [
+   "IT-M103"
+  ]
+ },
+ {
+  "id": "IMM-610",
+  "file": "install-mac.sh",
+  "what": "the removal of the container copy does not return its failure (it always returns 0: the callers cannot tell)",
+  "old": "  fi\n  return 1\n}\ninst_cred_stage_drop() {",
+  "new": "  fi\n  return 0\n}\ninst_cred_stage_drop() {",
+  "fails": [
+   "IT-M103"
+  ]
+ },
+ {
+  "id": "IMM-611",
+  "file": "install-mac.sh",
+  "what": "the exit handler says the failed removal again although the warning was said already (not once)",
+  "old": "{ [ \"$inst_cred_copy_warned\" = 1 ] || warn \"the temporary copy",
+  "new": "{ :; warn \"the temporary copy",
+  "fails": [
+   "IT-M103"
+  ]
+ },
+ {
+  "id": "IMM-612",
+  "file": "install-mac.sh",
+  "what": "the exact exists refusal ignores a failed removal of the container copy (rework 14: the SKIP needs the cleanup resolved; the exists name does not prove that the pre-clean removed a stale copy)",
+  "old": "    inst_cred_copy_drop || inst_cred_copy_failed=1\n",
+  "new": "    inst_cred_copy_drop || :\n",
+  "fails": [
+   "IT-M103"
+  ]
+ },
+ {
+  "id": "IMM-613",
+  "file": "install-mac.sh",
+  "what": "the stop for an exists refusal whose container copy could not be removed is not taken (the copy-only arm is turned into a no-op: the run goes on to the SKIP)",
+  "old": "        10) stop \"$EX_WORKER\" inst_cred_exists_copy ",
+  "new": "        10) : \"$EX_WORKER\" inst_cred_exists_copy ",
+  "fails": [
+   "IT-M103"
+  ]
+ },
+ {
+  "id": "IMM-614",
+  "file": "install-mac.sh",
+  "what": "the exact exists refusal always stops, even when both removals worked (the normal SKIP is never taken: the control of the exists cell and the re-run table)",
+  "old": "      case $inst_cred_copy_failed$inst_cred_stage_failed in\n        00) ;;\n",
+  "new": "      case $inst_cred_copy_failed$inst_cred_stage_failed in\n        00) stop \"$EX_WORKER\" inst_cred_exists_copy '' 'x' ;;\n",
+  "fails": [
+   "IT-M103"
+  ]
+ },
+ {
+  "id": "IMM-615",
+  "file": "install-mac.sh",
+  "what": "(rework 15, ellis 67a477d9) a copy-only failure says the stage text (the wrong leftover is named: the operator is sent to a stage that was removed)",
+  "old": "        10) stop \"$EX_WORKER\" inst_cred_exists_copy ''",
+  "new": "        10) stop \"$EX_WORKER\" inst_cred_exists_stage ''",
+  "fails": [
+   "IT-M103"
+  ]
+ },
+ {
+  "id": "IMM-616",
+  "file": "install-mac.sh",
+  "what": "(rework 15) the stage text drops the exact stage path (the operator is not told which file to delete)",
+  "old": "its private stage file${2:+ $2} in the home could not be removed\"; m_fix=\"the credential file in the home was not touched and the server container holds no leftover copy.",
+  "new": "its private stage file in the home could not be removed\"; m_fix=\"the credential file in the home was not touched and the server container holds no leftover copy.",
+  "fails": [
+   "IT-M103"
+  ]
+ },
+ {
+  "id": "IMM-617",
+  "file": "install-mac.sh",
+  "what": "(rework 15) the stage text says that a container restart removes the stage too (the restart is not scoped to the container copy: the host stage stays and nobody is told)",
+  "old": "The installer does not try to remove it again, and restarting the server container does not remove it: delete ${2:-that file} yourself; $m_again\" ;;\n",
+  "new": "The installer does not try to remove it again, and restarting the server container removes it too: delete ${2:-that file} yourself if you like; $m_again\" ;;\n",
+  "fails": [
+   "IT-M103"
+  ]
+ },
+ {
+  "id": "IMM-618",
+  "file": "install-mac.sh",
+  "what": "(rework 15) the both text speaks only of the stage (the container copy that can be read by anyone with a shell in the container is not named: the two actions are not separate)",
+  "old": "two leftovers could not be removed: the temporary copy in the server container, and its private stage file${2:+ $2} in the home\"; m_fix=\"the credential file in the home was not touched. (1) ",
+  "new": "its private stage file${2:+ $2} in the home could not be removed\"; m_fix=\"the credential file in the home was not touched. (1) ",
+  "fails": [
+   "IT-M103"
+  ]
+ },
+ {
+  "id": "IMM-619",
+  "file": "install-mac.sh",
+  "what": "(rework 15) a host stage whose removal failed is ignored by the exists refusal (the stage is dropped, its failure is not counted: the SKIP is taken with a stage left in the home)",
+  "old": "    inst_cred_stage_drop || inst_cred_stage_failed=1\n",
+  "new": "    inst_cred_stage_drop || :\n",
+  "fails": [
+   "IT-M103"
+  ]
+ },
+ {
+  "id": "IMM-620",
+  "file": "install-mac.sh",
+  "what": "(rework 15) the stage-only arm does not name the stage path (the argument is empty: the problem and the fix cannot name the file to delete)",
+  "old": "        01) stop \"$EX_WORKER\" inst_cred_exists_stage \"$inst_cred_part\"",
+  "new": "        01) stop \"$EX_WORKER\" inst_cred_exists_stage ''",
+  "fails": [
+   "IT-M103"
+  ]
+ },
+ {
+  "id": "IMM-621",
+  "file": "install-mac.sh",
+  "what": "(rework 15) the arm for both failures says the stage-only text (the container copy is not named when both are left)",
+  "old": "        *) stop \"$EX_WORKER\" inst_cred_exists_both \"$inst_cred_part\"",
+  "new": "        *) stop \"$EX_WORKER\" inst_cred_exists_stage \"$inst_cred_part\"",
+  "fails": [
+   "IT-M103"
+  ]
+ }
+]

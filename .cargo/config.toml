@@ -1,0 +1,12 @@
+# Each checkout uses its own target directory.
+# Limit build jobs and disable incremental compilation and debug info to keep
+# local build artifacts small. Cargo invokes the compiler and tests directly.
+[build]
+jobs = 2
+incremental = false
+
+[profile.dev]
+debug = 0
+
+[profile.test]
+debug = 0

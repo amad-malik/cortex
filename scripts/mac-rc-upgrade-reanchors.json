@@ -1,0 +1,102 @@
+[
+  {
+    "group": "engine",
+    "id": "EB-67",
+    "family": "verification",
+    "committed_old": ".run_roles(dir, &release.cortex.modules, timeout)",
+    "committed_replacement": ".run_roles(dir, &[], timeout)",
+    "old": ".run_roles(stage.path(), &release.cortex.modules, timeout)",
+    "new": ".run_roles(stage.path(), &[], timeout)",
+    "intent": "Pass an empty module list to the same staged role execution."
+  },
+  {
+    "group": "engine",
+    "id": "EB-93",
+    "family": "rollback",
+    "committed_old": "Some(s) => format!(\"the pre-upgrade dump set is {s}\"),",
+    "committed_replacement": "Some(s) => format!(\"the pre-upgrade dump set is {s} ({s})\"),",
+    "old": "Some(s) => format!(\"the pre-upgrade dump set is {}\", shown(s)),",
+    "new": "Some(s) => format!(\"the pre-upgrade dump set is {0} ({0})\", shown(s)),",
+    "intent": "Print the same escaped dump-set path twice in the exit-4 message."
+  },
+  {
+    "group": "engine",
+    "id": "EB-100",
+    "family": "rollback",
+    "committed_old": "                all.push(format!(\"pre-upgrade dump set kept at {set_text}\"));\n                (RecordResult::RolledBack, EXIT_ROLLED_BACK)",
+    "committed_replacement": "                (RecordResult::RolledBack, EXIT_ROLLED_BACK)",
+    "old": "                all.push(format!(\"pre-upgrade dump set kept at {}\", shown(&set_text)));\n                (RecordResult::RolledBack, EXIT_ROLLED_BACK)",
+    "new": "                (RecordResult::RolledBack, EXIT_ROLLED_BACK)",
+    "intent": "Remove only the retained-set location from the successful rollback message."
+  },
+  {
+    "group": "engine",
+    "id": "EB-111",
+    "family": "rollback",
+    "committed_old": "            all.push(format!(\"pre-upgrade dump set kept at {}\", set.display()));\n            mark(&mut steps, false);",
+    "committed_replacement": "            mark(&mut steps, false);",
+    "old": "            all.push(format!(\"pre-upgrade dump set kept at {}\", shown(&set)));\n            mark(&mut steps, false);",
+    "new": "            mark(&mut steps, false);",
+    "intent": "Remove only the location from the refusal after the dump and failed load."
+  },
+  {
+    "group": "engine",
+    "id": "EB-179",
+    "family": "rollback",
+    "committed_old": "were not started\"\n        ));\n        all.push(format!(\"pre-upgrade dump set kept at {set_text}\"));",
+    "committed_replacement": "were not started\"\n        ));",
+    "old": "were not started\"\n        ));\n        all.push(format!(\"pre-upgrade dump set kept at {}\", shown(&set_text)));",
+    "new": "were not started\"\n        ));",
+    "intent": "Remove only the retained-set location when the role outcome is unknown."
+  },
+  {
+    "group": "group_a",
+    "id": "PM-23",
+    "family": "refusal",
+    "committed_old": "out.extend(c.escape_debug());",
+    "committed_replacement": "out.push(c);",
+    "old": "for c in s.chars().take(40) {\n        out.extend(c.escape_debug());",
+    "new": "for c in s.chars().take(40) {\n        out.push(c);",
+    "intent": "Turn off escaping in the version-message helper while preserving path-message escaping."
+  },
+  {
+    "group": "real",
+    "id": "RP-11",
+    "family": "other",
+    "committed_old": "        .stdin(Stdio::null())",
+    "committed_replacement": "        .stdin(Stdio::inherit())",
+    "old": "        .current_dir(spec.cwd)\n        .stdin(Stdio::null())",
+    "new": "        .current_dir(spec.cwd)\n        .stdin(Stdio::inherit())",
+    "intent": "Inherit input only in the product subprocess builder and leave the test sleeper alone."
+  },
+  {
+    "group": "real",
+    "id": "RP-14",
+    "family": "other",
+    "committed_old": "fn stop_direct_child_with<F>(mut child: Child, kill: F)\nwhere\n    F: FnOnce(&mut Child) -> std::io::Result<()>,\n{\n    let _ = kill(&mut child);\n    let reap_until = Instant::now() + Duration::from_millis(100);\n    loop {\n        match child.try_wait() {\n            Ok(Some(_)) => return,\n            Ok(None) if Instant::now() < reap_until => std::thread::sleep(Duration::from_millis(1)),\n            _ => break,\n        }\n    }\n    let _ = std::thread::Builder::new().spawn(move || {\n        let _ = child.wait();\n    });\n}",
+    "committed_replacement": "fn stop_direct_child_with<F>(mut child: Child, kill: F)\nwhere\n    F: FnOnce(&mut Child) -> std::io::Result<()>,\n{\n    let _ = kill(&mut child);\n}",
+    "old": "fn stop_direct_child_with<F, S>(mut child: Child, kill: F, spawn: S) -> Reaped\nwhere\n    F: FnOnce(&mut Child) -> std::io::Result<()>,\n    S: FnOnce(Box<dyn FnOnce() + Send>) -> std::io::Result<()>,\n{\n    let _ = kill(&mut child);\n    let reap_until = Instant::now() + Duration::from_millis(100);\n    loop {\n        match child.try_wait() {\n            Ok(Some(_)) => return Reaped::Confirmed,\n            Ok(None) if Instant::now() < reap_until => std::thread::sleep(Duration::from_millis(1)),\n            _ => break,\n        }\n    }\n    // Hand the child to a detached reaper through a SLOT, so that a reaper that cannot be started gives it back (the thread's closure is dropped with its\n    // captures when `spawn` fails: a child moved into it would be lost, never waited for).\n    let slot = Arc::new(Mutex::new(Some(child)));\n    let theirs = Arc::clone(&slot);\n    let job: Box<dyn FnOnce() + Send> = Box::new(move || {\n        let taken = theirs.lock().ok().and_then(|mut g| g.take());\n        if let Some(mut child) = taken {\n            let _ = child.wait();\n        }\n    });\n    if spawn(job).is_ok() {\n        return Reaped::Handed;\n    }\n    // The reaper could not be started (mike's LOW on W1-55's runner): wait for the child HERE, for a bounded time; a child that has still not exited is\n    // reported as `Unreaped` (it is left to the operating system when this process ends) and the deadline is not held for longer.\n    let Some(mut child) = slot.lock().ok().and_then(|mut g| g.take()) else {\n        return Reaped::Handed;\n    };\n    let until = Instant::now() + FALLBACK_REAP;\n    loop {\n        match child.try_wait() {\n            Ok(Some(_)) => return Reaped::Confirmed,\n            Ok(None) if Instant::now() < until => std::thread::sleep(Duration::from_millis(5)),\n            _ => return Reaped::Unreaped,\n        }\n    }\n}",
+    "new": "fn stop_direct_child_with<F, S>(mut child: Child, kill: F, spawn: S) -> Reaped\nwhere\n    F: FnOnce(&mut Child) -> std::io::Result<()>,\n    S: FnOnce(Box<dyn FnOnce() + Send>) -> std::io::Result<()>,\n{\n    let _ = kill(&mut child);\n    drop(spawn);\n    Reaped::Unreaped\n}",
+    "intent": "Keep the kill and report the now-unreaped child without waiting inline or starting a reaper."
+  },
+  {
+    "group": "release",
+    "id": "RM-12",
+    "family": "verification",
+    "committed_old": "        return digest\n\n\ndef archive(args):",
+    "committed_replacement": "        return \"sha256:\" + \"a\" * 64\n\n\ndef archive(args):",
+    "old": "        return manifests[0][\"digest\"]\n\n\ndef archive(args):",
+    "new": "        return \"sha256:\" + \"a\" * 64\n\n\ndef archive(args):",
+    "intent": "Return a constant typed digest where the current helper returns the verified OCI descriptor digest."
+  },
+  {
+    "group": "verify",
+    "id": "VM-19",
+    "family": "verification",
+    "committed_old": "    verify_roles_against_manifest(dir, &release)?;",
+    "committed_replacement": "    let _ = &release;",
+    "old": "    verify_roles_against_manifest(&roles_script, &release)?;",
+    "new": "    let _ = &release;",
+    "intent": "Skip only the check that compares the captured roles script to the signed manifest digest."
+  }
+]

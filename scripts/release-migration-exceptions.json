@@ -1,0 +1,912 @@
+{
+  "schema": 2,
+  "exceptions": [
+    {
+      "path": "crates/cortex-db/migrations/platform/0001_platform.up.sql",
+      "sha256": "d5c79f3b15643af101343eed72888a2e2ab490577fa57047037e0553c4ceb3f4",
+      "approved_by": "729cbe80-cfed-4814-9ca7-9e7e7f99e191",
+      "dynamic_sql_lines": [83, 91, 103, 104],
+      "squawk": [
+        {"rule": "require-lock-timeout", "line": 2},
+        {"rule": "require-statement-timeout", "line": 2},
+        {"rule": "prefer-bigint-over-int", "line": 7},
+        {"rule": "prefer-bigint-over-int", "line": 34}
+      ]
+    },
+    {
+      "path": "crates/mod-audit/migrations/0001_audit.up.sql",
+      "sha256": "8f3b85baf619f9eec5847d1904470fa99a91177e1a045b3570893cf671825775",
+      "approved_by": "29aba9ba-33f1-44b2-8aa5-d9f9a5bb61e3",
+      "matcher": 2,
+      "raw_execute_words": [
+        {
+          "line": 36,
+          "column": 18
+        },
+        {
+          "line": 57,
+          "column": 9
+        },
+        {
+          "line": 64,
+          "column": 9
+        },
+        {
+          "line": 71,
+          "column": 9
+        },
+        {
+          "line": 74,
+          "column": 38
+        },
+        {
+          "line": 75,
+          "column": 8
+        }
+      ],
+      "dynamic_findings": [
+        {
+          "line": 57,
+          "column": 9,
+          "statement_sha256": "b2b7d2de29b99294c8273dcd511336fc86a52c3cd26432710306ce4ae4e84fac",
+          "kind": "execute_revoke",
+          "reason": "Fixed REVOKE ALL TABLE audit.records target. Non-owner ACL grantee OID0 maps to PUBLIC; all other pg_roles names pass pg_catalog.quote_ident before %s. Privilege removal only; exact grants/readback retained."
+        },
+        {
+          "line": 64,
+          "column": 9,
+          "statement_sha256": "73ec3966ad46fc0c0348e691cfeaf10ab417749b2158ebd4a23dce454cd83259",
+          "kind": "execute_revoke",
+          "reason": "Fixed REVOKE ALL FUNCTION audit.refuse_change() target. Same PUBLIC/prequoted catalogue-role boundary from that function ACL. Explicit NULL-ACL PUBLIC revoke and exact non-owner ACL readback retained."
+        },
+        {
+          "line": 71,
+          "column": 9,
+          "statement_sha256": "c5bae6f106b495cdb3c2b0a4f3b817714c8577fbd7968c17add94c0ad83d2c72",
+          "kind": "execute_revoke",
+          "reason": "Fixed REVOKE ALL SCHEMA audit target. Same PUBLIC/prequoted catalogue-role boundary from that schema ACL. Restore/check exact declared schema/table rights, no function grant."
+        }
+      ],
+      "squawk": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 8,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 8,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        }
+      ]
+    },
+    {
+      "path": "crates/mod-records/migrations/0001_records.up.sql",
+      "sha256": "69e0393a3ab48c4825dee5b133c03c6838468c417f57a40a6e99c6ba6c99f7b5",
+      "approved_by": "893b4137-d853-4c85-bc89-5c19cad4e81e",
+      "matcher": 2,
+      "raw_execute_words": [
+        {
+          "line": 97,
+          "column": 18
+        },
+        {
+          "line": 158,
+          "column": 18
+        },
+        {
+          "line": 208,
+          "column": 21
+        },
+        {
+          "line": 209,
+          "column": 53
+        },
+        {
+          "line": 210,
+          "column": 8
+        },
+        {
+          "line": 211,
+          "column": 7
+        },
+        {
+          "line": 229,
+          "column": 9
+        },
+        {
+          "line": 238,
+          "column": 9
+        },
+        {
+          "line": 245,
+          "column": 9
+        },
+        {
+          "line": 249,
+          "column": 8
+        },
+        {
+          "line": 254,
+          "column": 7
+        },
+        {
+          "line": 290,
+          "column": 54
+        },
+        {
+          "line": 290,
+          "column": 114
+        }
+      ],
+      "dynamic_findings": [
+        {
+          "line": 229,
+          "column": 9,
+          "statement_sha256": "45fdeb5ccdaf354f6cae47a4686fa7847145f842e4793f775c6a4bf1052ed106",
+          "kind": "execute_revoke",
+          "reason": "Fixed REVOKE ALL TABLE template. r.rel separately quote_ident-renders catalogue schema/relation; filter limits tables/views to records. r.who is PUBLIC for0 or quote_ident-rendered pg_roles name."
+        },
+        {
+          "line": 238,
+          "column": 9,
+          "statement_sha256": "77fb7698b656839ce5d826270992d2e9a6b5842b61293dce8fcfe669b04eaa40",
+          "kind": "execute_revoke",
+          "reason": "Fixed REVOKE ALL FUNCTION template. r.fn uses %I schema/function identifiers plus PostgreSQL pg_get_function_identity_arguments backend rendering, not raw argument/default/body text. r.who is PUBLIC or prequoted catalogue role; filter restricts records."
+        },
+        {
+          "line": 245,
+          "column": 9,
+          "statement_sha256": "49f40ddbe3918e228fbe0e9e4444e1f992ca27b70cd5b5f48740e663f10f749e",
+          "kind": "execute_revoke",
+          "reason": "Fixed REVOKE ALL SCHEMA records target, with PUBLIC/prequoted catalogue grantee. Restrictive operation and exact restore/readback preserved."
+        },
+        {
+          "line": 290,
+          "column": 54,
+          "statement_sha256": "b1e6fa99a8a20914324816c50087541780eeb83902a76dcc2128c22187d285e8",
+          "kind": "privilege_literal_readback",
+          "reason": "Two single-quoted EXECUTE privilege labels in static allowed VALUES data, compared with ACL privilege_type; neither token invokes PL/pgSQL EXECUTE or supplies formatter SQL."
+        },
+        {
+          "line": 290,
+          "column": 114,
+          "statement_sha256": "b1e6fa99a8a20914324816c50087541780eeb83902a76dcc2128c22187d285e8",
+          "kind": "privilege_literal_readback",
+          "reason": "Two single-quoted EXECUTE privilege labels in static allowed VALUES data, compared with ACL privilege_type; neither token invokes PL/pgSQL EXECUTE or supplies formatter SQL."
+        }
+      ],
+      "squawk": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 4,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 4,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 55,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 148,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        }
+      ]
+    },
+    {
+      "path": "crates/mod-handoffs/migrations/0001_handoffs.up.sql",
+      "sha256": "8f7c2ab56c98b039621b8975266e2b552bfeb5601e0f39fded442c3a274d853d",
+      "approved_by": "d4b7aeb6-93a3-4346-8f03-0b608b5914d6",
+      "matcher": 2,
+      "raw_execute_words": [
+        {
+          "line": 82,
+          "column": 18
+        },
+        {
+          "line": 155,
+          "column": 101
+        },
+        {
+          "line": 156,
+          "column": 101
+        },
+        {
+          "line": 157,
+          "column": 101
+        },
+        {
+          "line": 158,
+          "column": 101
+        }
+      ],
+      "dynamic_findings": [],
+      "squawk": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 12,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 12,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 30,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 32,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 45,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 46,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 91,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 109,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 122,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 138,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        }
+      ]
+    },
+    {
+      "path": "crates/mod-identity/migrations/0001_identity.up.sql",
+      "sha256": "c08fab0dc0d048c62daa3e2c5b598802f31e54f46e6eb3f04c51e37056c29036",
+      "approved_by": "d4b7aeb6-93a3-4346-8f03-0b608b5914d6",
+      "matcher": 2,
+      "raw_execute_words": [
+        {
+          "line": 120,
+          "column": 18
+        },
+        {
+          "line": 131,
+          "column": 18
+        },
+        {
+          "line": 146,
+          "column": 18
+        },
+        {
+          "line": 157,
+          "column": 18
+        },
+        {
+          "line": 177,
+          "column": 18
+        }
+      ],
+      "dynamic_findings": [],
+      "squawk": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 7,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 7,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 25,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        }
+      ]
+    },
+    {
+      "path": "crates/mod-audit/migrations/0002_installation_calls.up.sql",
+      "sha256": "f05a64d0374856a6f89e7b619c6c912052a9d9e2c318e73eb219a363ca59f5b9",
+      "approved_by": "72723ac7-19f1-47e8-a96d-17cf5d5e51e1",
+      "matcher": 2,
+      "raw_execute_words": [],
+      "dynamic_findings": [],
+      "squawk": [
+        {
+          "rule": "ban-drop-constraint",
+          "line": 2,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "constraint-missing-not-valid",
+          "line": 3,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "constraint-missing-not-valid",
+          "line": 38,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "constraint-missing-not-valid",
+          "line": 39,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "require-concurrent-index-creation",
+          "line": 45,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "require-lock-timeout",
+          "line": 2,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 2,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        }
+      ]
+    },
+    {
+      "path": "crates/mod-audit/migrations/0003_installation_summary_identity.up.sql",
+      "sha256": "2b5bde1bb46c59d464a44fd566993d01e2b9c2a4af422ae3dddaac1955deba19",
+      "approved_by": "72723ac7-19f1-47e8-a96d-17cf5d5e51e1",
+      "matcher": 2,
+      "raw_execute_words": [],
+      "dynamic_findings": [],
+      "squawk": [
+        {
+          "rule": "require-concurrent-index-creation",
+          "line": 2,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "require-lock-timeout",
+          "line": 2,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 2,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        }
+      ]
+    },
+    {
+      "path": "crates/mod-identity/migrations/0002_installation_principals.up.sql",
+      "sha256": "eabd147e35e3a98b78e10d62f058d6157f97209aede85214c2cff9ee2590a9e1",
+      "approved_by": "72723ac7-19f1-47e8-a96d-17cf5d5e51e1",
+      "matcher": 2,
+      "raw_execute_words": [
+        {
+          "line": 26,
+          "column": 18
+        },
+        {
+          "line": 49,
+          "column": 9
+        },
+        {
+          "line": 57,
+          "column": 9
+        }
+      ],
+      "dynamic_findings": [
+        {
+          "line": 49,
+          "column": 9,
+          "statement_sha256": "64ad0722a9004b8b79da694787925c6f7045d09315dfe421779444774c9546bb",
+          "kind": "execute_revoke",
+          "reason": "D387 fresh installs only: fixed-object REVOKE with a catalog-selected grantee quoted by pg_catalog.quote_ident, or the literal PUBLIC."
+        },
+        {
+          "line": 57,
+          "column": 9,
+          "statement_sha256": "d39a522c207b559c71619da0e2ed8103b35bb3033b6f7c1098c5f69b425a4396",
+          "kind": "execute_revoke",
+          "reason": "D387 fresh installs only: fixed-object REVOKE with a catalog-selected grantee quoted by pg_catalog.quote_ident, or the literal PUBLIC."
+        }
+      ],
+      "squawk": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 2,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 2,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        }
+      ]
+    },
+    {
+      "path": "crates/mod-identity/migrations/0003_installation_lifecycle_lock.up.sql",
+      "sha256": "65a4bc955ee12a2a907a93d34511b89cfdc1946a506881ac87552316c6988854",
+      "approved_by": "72723ac7-19f1-47e8-a96d-17cf5d5e51e1",
+      "matcher": 2,
+      "raw_execute_words": [],
+      "dynamic_findings": [],
+      "squawk": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 3,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 3,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        }
+      ]
+    },
+    {
+      "path": "crates/mod-identity/migrations/0004_installation_registry_visibility.up.sql",
+      "sha256": "f61a54b7f099160a46d01b67938baf846bb2538cfe32415846f5d866bbdc8a1b",
+      "approved_by": "72723ac7-19f1-47e8-a96d-17cf5d5e51e1",
+      "matcher": 2,
+      "raw_execute_words": [],
+      "dynamic_findings": [],
+      "squawk": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 2,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 2,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        }
+      ]
+    },
+    {
+      "path": "crates/mod-identity/migrations/0005_installation_audit_target.up.sql",
+      "sha256": "34a54d0fe2ee3211a00eac27ffcf174926fd5b6cebf0893ea55065bd39824c5c",
+      "approved_by": "72723ac7-19f1-47e8-a96d-17cf5d5e51e1",
+      "matcher": 2,
+      "raw_execute_words": [],
+      "dynamic_findings": [],
+      "squawk": [
+        {
+          "line": 4,
+          "rule": "require-lock-timeout",
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 4,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        }
+      ]
+    },
+    {
+      "path": "crates/mod-identity/migrations/0006_installation_registry_writes.up.sql",
+      "sha256": "c639dd892542f557647dcd682fc82e1cc259feda0e163777f4c90d4aadf44d2f",
+      "approved_by": "72723ac7-19f1-47e8-a96d-17cf5d5e51e1",
+      "matcher": 2,
+      "raw_execute_words": [
+        {
+          "line": 58,
+          "column": 9
+        },
+        {
+          "line": 66,
+          "column": 9
+        },
+        {
+          "line": 132,
+          "column": 9
+        },
+        {
+          "line": 137,
+          "column": 18
+        }
+      ],
+      "dynamic_findings": [
+        {
+          "line": 58,
+          "column": 9,
+          "statement_sha256": "4f31614184e1ae73b6a21b9b580b79848b969f7b6f74b01f2b5038618fd2f2c8",
+          "kind": "execute_revoke",
+          "reason": "D387 fresh installs only: fixed-object REVOKE with a catalog-selected grantee quoted by pg_catalog.quote_ident, or the literal PUBLIC."
+        },
+        {
+          "line": 66,
+          "column": 9,
+          "statement_sha256": "ccd4269cdd9f7a9e83086e06a126e3524e4b40cffd8fa9e2b85ecc57baa68362",
+          "kind": "execute_revoke",
+          "reason": "D387 fresh installs only: fixed-object REVOKE with a catalog-selected grantee quoted by pg_catalog.quote_ident, or the literal PUBLIC."
+        },
+        {
+          "line": 132,
+          "column": 9,
+          "statement_sha256": "c4f124e246cca7ef4880c52b81f9e11c83b9e9c70dbc1cbd5bb3504aaac9c356",
+          "kind": "execute_revoke",
+          "reason": "D387 fresh installs only: fixed-object REVOKE with a catalog-selected grantee quoted by pg_catalog.quote_ident, or the literal PUBLIC."
+        }
+      ],
+      "squawk": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 0,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 0,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        }
+      ]
+    },
+    {
+      "path": "crates/mod-identity/migrations/0007_installation_worker_tokens.up.sql",
+      "sha256": "cd87f6bd019c357ddc65b839a51054d5321ba23615ca415a90f37e6325c46b09",
+      "approved_by": "72723ac7-19f1-47e8-a96d-17cf5d5e51e1",
+      "matcher": 2,
+      "raw_execute_words": [
+        {
+          "line": 22,
+          "column": 9
+        },
+        {
+          "line": 27,
+          "column": 7
+        }
+      ],
+      "dynamic_findings": [
+        {
+          "line": 22,
+          "column": 9,
+          "statement_sha256": "48e0734f28fa8425f23a63a6e97492869de6b85761d2fe3bffc3d2e03071adf6",
+          "kind": "execute_revoke",
+          "reason": "D387 fresh installs only: fixed-object REVOKE with a catalog-selected grantee quoted by pg_catalog.quote_ident, or the literal PUBLIC."
+        }
+      ],
+      "squawk": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        }
+      ]
+    },
+    {
+      "path": "crates/mod-tokens/migrations/0002_installation_credentials.up.sql",
+      "sha256": "13f2879ff8bf584a40b1ed50d8f0d13547f7204be3132038f2d1895aee553f91",
+      "approved_by": "72723ac7-19f1-47e8-a96d-17cf5d5e51e1",
+      "matcher": 2,
+      "raw_execute_words": [
+        {
+          "line": 61,
+          "column": 9
+        },
+        {
+          "line": 69,
+          "column": 9
+        },
+        {
+          "line": 73,
+          "column": 7
+        }
+      ],
+      "dynamic_findings": [
+        {
+          "line": 61,
+          "column": 9,
+          "statement_sha256": "46f3a2f8fea2c51a79b08a17e2581bf7c25713e55025877d2e13deda7f7b94ce",
+          "kind": "execute_revoke",
+          "reason": "D387 fresh installs only: fixed-object REVOKE with a catalog-selected grantee quoted by pg_catalog.quote_ident, or the literal PUBLIC."
+        },
+        {
+          "line": 69,
+          "column": 9,
+          "statement_sha256": "743267eceadab2efd045867601c62c6092ae5e0ff78e6437ee026d6e9c2b01a0",
+          "kind": "execute_revoke",
+          "reason": "D387 fresh installs only: fixed-object REVOKE with a catalog-selected grantee quoted by pg_catalog.quote_ident, or the literal PUBLIC."
+        }
+      ],
+      "squawk": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 2,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 2,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        }
+      ]
+    },
+    {
+      "path": "crates/mod-tokens/migrations/0003_installation_lifecycle.up.sql",
+      "sha256": "3fdfd7a3dee6fea98aaf304778fbceb6432f6ec104b2e8d5019f9afa338f71a1",
+      "approved_by": "72723ac7-19f1-47e8-a96d-17cf5d5e51e1",
+      "matcher": 2,
+      "raw_execute_words": [
+        {
+          "line": 26,
+          "column": 9
+        },
+        {
+          "line": 30,
+          "column": 7
+        }
+      ],
+      "dynamic_findings": [
+        {
+          "line": 26,
+          "column": 9,
+          "statement_sha256": "8a60e1bd6cd4691c371ae2d3d3b31e1db88ba2593dc5c77020063e6613babcb8",
+          "kind": "execute_revoke",
+          "reason": "D387 fresh installs only: fixed-object REVOKE with a catalog-selected grantee quoted by pg_catalog.quote_ident, or the literal PUBLIC."
+        }
+      ],
+      "squawk": [
+        {
+          "rule": "constraint-missing-not-valid",
+          "line": 3,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "require-lock-timeout",
+          "line": 0,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 0,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        }
+      ]
+    },
+    {
+      "path": "crates/mod-tokens/migrations/0004_installation_overlap_lookup.up.sql",
+      "sha256": "cf2732a6a2c62922d3cb74693bbc1080f7d5409695a8313be662eb9e79f71930",
+      "approved_by": "72723ac7-19f1-47e8-a96d-17cf5d5e51e1",
+      "matcher": 2,
+      "raw_execute_words": [
+        {
+          "line": 18,
+          "column": 9
+        },
+        {
+          "line": 22,
+          "column": 7
+        }
+      ],
+      "dynamic_findings": [
+        {
+          "line": 18,
+          "column": 9,
+          "statement_sha256": "ce706a4995d9fb81eb24dedb4c790023a09d189a788e6196b37c1b75372605b0",
+          "kind": "execute_revoke",
+          "reason": "D387 fresh installs only: fixed-object REVOKE with a catalog-selected grantee quoted by pg_catalog.quote_ident, or the literal PUBLIC."
+        }
+      ],
+      "squawk": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        }
+      ]
+    },
+    {
+      "path": "crates/mod-tokens/migrations/0005_installation_replays.up.sql",
+      "sha256": "27343a96c3830234b091b7d6c95b61a1238c9fbccb0ff592dfd5d8d06793adeb",
+      "approved_by": "72723ac7-19f1-47e8-a96d-17cf5d5e51e1",
+      "matcher": 2,
+      "raw_execute_words": [
+        {
+          "line": 25,
+          "column": 9
+        }
+      ],
+      "dynamic_findings": [
+        {
+          "line": 25,
+          "column": 9,
+          "statement_sha256": "1228aec6f50523efffca74fa620114cf0a8c7279cd9f4cae0ff633732b30dc79",
+          "kind": "execute_revoke",
+          "reason": "D387 fresh installs only: fixed-object REVOKE with a catalog-selected grantee quoted by pg_catalog.quote_ident, or the literal PUBLIC."
+        }
+      ],
+      "squawk": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 0,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 0,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        }
+      ]
+    },
+    {
+      "path": "crates/mod-tokens/migrations/0006_installation_worker_tokens.up.sql",
+      "sha256": "7f8880e128f151d7ca87f0ac4972b54a5645717d535bb67cb25da6aa6409fbdc",
+      "approved_by": "72723ac7-19f1-47e8-a96d-17cf5d5e51e1",
+      "matcher": 2,
+      "raw_execute_words": [],
+      "dynamic_findings": [],
+      "squawk": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 0,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 0,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        }
+      ]
+    },
+    {
+      "path": "crates/mod-tokens/migrations/0007_installation_registry_replies.up.sql",
+      "sha256": "39a0fc97c631f7f927530f84405c7612af51f7b8de587087ce67542c9ede478b",
+      "approved_by": "72723ac7-19f1-47e8-a96d-17cf5d5e51e1",
+      "matcher": 2,
+      "raw_execute_words": [
+        {
+          "line": 31,
+          "column": 9
+        },
+        {
+          "line": 35,
+          "column": 7
+        }
+      ],
+      "dynamic_findings": [
+        {
+          "line": 31,
+          "column": 9,
+          "statement_sha256": "04c68408090b63a76b462b46d4ab8dc712d3c63251a1e9651acef9f8be01234a",
+          "kind": "execute_revoke",
+          "reason": "D387 fresh installs only: fixed-object REVOKE with a catalog-selected grantee quoted by pg_catalog.quote_ident, or the literal PUBLIC."
+        }
+      ],
+      "squawk": [
+        {
+          "rule": "require-concurrent-index-creation",
+          "line": 35,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "require-lock-timeout",
+          "line": 2,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 2,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        }
+      ]
+    },
+    {
+      "path": "crates/mod-tokens/migrations/0001_tokens.up.sql",
+      "sha256": "8357e64ae28a0e8f51568e0a0f686719838127687b479f71ce090a0ea1e82d68",
+      "approved_by": "d4b7aeb6-93a3-4346-8f03-0b608b5914d6",
+      "matcher": 2,
+      "raw_execute_words": [
+        {
+          "line": 64,
+          "column": 54
+        },
+        {
+          "line": 85,
+          "column": 7
+        }
+      ],
+      "dynamic_findings": [],
+      "squawk": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 6,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 6,
+          "tool_sha256": "cf542e159fb3a94e5fd31d8b5282a31334df8205c6d7993afe286e9133fdff3e",
+          "config_sha256": "7816611e12c601652dcb67848876893642dd2f42647483df3893ae02fe4f9427"
+        }
+      ]
+    }
+  ]
+}

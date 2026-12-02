@@ -1,0 +1,238 @@
+{
+  "r9_sha256": "47118e009c8dc343f7a74f21068d341307f977f6e4a573787f44b29e6934d1f2",
+  "routes": {
+    "GET /v2/install/interface": null,
+    "GET /v2/install/projects": null,
+    "POST /v2/install/projects": "ProjectCreate",
+    "GET /v2/install/projects/{project_id}": null,
+    "POST /v2/install/projects/{project_id}/rename": "Rename",
+    "GET /v2/install/projects/{project_id}/workers": null,
+    "POST /v2/install/projects/{project_id}/workers": "WorkerCreate",
+    "POST /v2/install/workers/{worker_id}/rename": "Rename",
+    "POST /v2/install/workers/{worker_id}/retire": null,
+    "POST /v2/install/workers/{worker_id}/tokens/rotate": null,
+    "POST /v2/install/workers/{worker_id}/tokens/revoke": null,
+    "POST /v2/install/projects/{project_id}/kos-console-token": null,
+    "POST /v2/install/projects/{project_id}/kos-console-token/rotate": null,
+    "POST /v2/install/projects/{project_id}/kos-console-token/revoke": null,
+    "POST /v2/install/self/rotate": null,
+    "POST /v2/install/self/revoke": null,
+    "GET /v2/health/ready": null,
+    "POST /v2/install/projects/{project_id}/retire": null,
+    "POST /v2/install/projects/{project_id}/update": "ProjectUpdate",
+    "POST /v2/install/workers/{worker_id}/update": "WorkerUpdate"
+  },
+  "inputs": {
+    "Name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,31}$"
+    },
+    "Labels": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "key": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "turnkey.repo": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "turnkey.ref": {
+          "type": "string",
+          "maxLength": 128
+        }
+      }
+    },
+    "ProjectCreate": {
+      "type": "object",
+      "required": [
+        "name",
+        "lead"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/components/schemas/Name"
+        },
+        "display_name": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "labels": {
+          "$ref": "#/components/schemas/Labels"
+        },
+        "lead": {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "$ref": "#/components/schemas/Name"
+            },
+            "display_name": {
+              "type": "string",
+              "maxLength": 256
+            }
+          }
+        }
+      }
+    },
+    "ProjectUpdate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "labels": {
+          "$ref": "#/components/schemas/Labels"
+        }
+      }
+    },
+    "WorkerCreate": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/components/schemas/Name"
+        },
+        "display_name": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "member",
+            "team_lead"
+          ]
+        },
+        "team_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "reports_to": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "job_roles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "mode": {
+          "type": "string"
+        },
+        "profile_ref": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "project_commit": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            }
+          }
+        }
+      }
+    },
+    "WorkerUpdate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "team_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "reports_to": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "job_roles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "mode": {
+          "type": "string"
+        },
+        "profile_ref": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "project_commit": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            }
+          }
+        }
+      }
+    },
+    "Rename": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/components/schemas/Name"
+        },
+        "display_name": {
+          "type": "string",
+          "maxLength": 256
+        }
+      }
+    }
+  },
+  "reason_keys": [
+    "install.interface_probe",
+    "install.create_project",
+    "install.read_project",
+    "install.issue_console_token",
+    "install.custody_issue",
+    "install.custody_first_use",
+    "install.custody_rotate",
+    "install.recover_create",
+    "install.recover_console_token",
+    "install.recover_custody_rotate",
+    "update.interface_probe",
+    "update.read_project",
+    "update.first_use",
+    "update.rotate_credential",
+    "uninstall.retire_project",
+    "uninstall.revoke_credential",
+    "install.issue_credential"
+  ]
+}
